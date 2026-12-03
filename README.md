@@ -11,18 +11,28 @@ This repository accompanies the upcoming paper:
 
 ## Key findings
 
-| Architecture | Macro F1 (pretrained) | Note |
-|---|---|---|
-| EfficientNet-B5 | **92.25%** | Best single model |
-| 3×EVA-02 council → EN-B0 | **92.05%** | Council distillation; 21× fewer params than teacher |
-| EVA-02 → EN-B0 | 91.01% | Cross-arch distillation |
-| Swin-B | 90.53% | |
-| EVA-02 | 90.51% | Better distillation teacher than EN-B5 |
-| EN-B5 → EN-B0 | 91.01% | Same-family distillation |
-| ViT-B/16 | 89.93% |  |
-| ViT-S/8 | 90.61% | Exceeds EVA-02 F1 at ¼ parameters (But with EVA-02 having higher Acc), also better than larger ViT-B/16 |
+All results are based on the official LIVECell image-level train, validation and test partitions, with single-cell crops from the same source image restricted to the same partition.
 
-*Selected results from eleven architectures tested pretrained and from scratch with matched conditions. Full results across all architectures in the paper.*
+| Architecture | Accuracy (%) | Macro-F1 (%) | Note |
+|---|---:|---:|---|
+| EfficientNet-B5 | 91.35 | 89.34 | Best-performing single model |
+| ViT-S/8 | 91.27 | 89.18 | Competitive performance with a compact transformer |
+| EVA-02 B/14 | 91.03 | 88.89 | Large pretrained vision transformer |
+| 3× EfficientNet-B5 → EfficientNet-B0 | 92.40 | 90.55 | Council knowledge distillation, T=4 |
+
+Pretraining and spatial granularity substantially influence the relative performance of CNN and Vision Transformer architectures. Knowledge distillation further improves classification performance while enabling deployment of a compact student model.
+
+## Dataset partition
+
+The benchmark comprises 1,662,447 single-cell crops from eight LIVECell cell lines.
+
+| Partition | Number of cells |
+|---|---:|
+| Training | 1,016,866 |
+| Validation | 183,320 |
+| Test | 462,261 |
+
+The benchmark follows the official LIVECell COCO image-level partitions. Reduced-data experiments sample exclusively from the training partition, leaving the validation and test sets unchanged.
 
 
 ## Architectures
