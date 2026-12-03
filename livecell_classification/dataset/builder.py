@@ -31,6 +31,7 @@ from livecell_classification.dataset.coco_splits import (
     load_and_partition_coco,
 )
 from livecell_classification.dataset.manifest import (
+    COMPLETION_MARKER_NAME,
     compute_and_save_subset,
     compute_dataset_fingerprint,
     compute_split_fingerprint,
@@ -363,11 +364,14 @@ def build_verified_dataset(
     """
     out_root = Path(output_dir)
     manifest_json_path = out_root / "dataset_manifest.json"
-    if manifest_json_path.exists() and not overwrite:
+    marker_path = out_root / COMPLETION_MARKER_NAME
+    if (manifest_json_path.exists() or marker_path.exists()) and not overwrite:
         raise FileExistsError(
             f"Refusing to overwrite existing dataset at {out_root}; "
             "pass overwrite=True or choose a new output_dir."
         )
+    if overwrite and marker_path.exists():
+        marker_path.unlink()
 
     plan = load_and_partition_coco(
         annotations_dir,
@@ -486,15 +490,30 @@ def build_verified_dataset(
         dataset_meta["subsets"] = subset_entries
         write_json_atomic(dataset_meta, manifest_json_path)
 
+    marker_payload = {
+        "status": "complete",
+        "schema_version": DATASET_SCHEMA_VERSION,
+        "completed_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "dataset_fingerprint": dataset_fp,
+        "split_fingerprints": split_fingerprints,
+        "dataset_manifest_sha256": sha256_file(manifest_json_path),
+    }
+    write_json_atomic(marker_payload, marker_path)
+
     if run_audit:
         from livecell_classification.dataset.audit import audit_verified_dataset
 
-        audit_report = audit_verified_dataset(
-            out_root,
-            check_canonical_counts=check_canonical_counts,
-            verify_file_hashes=True,
-            verify_pixel_shapes=True,
-        )
+        try:
+            audit_report = audit_verified_dataset(
+                out_root,
+                check_canonical_counts=check_canonical_counts,
+                verify_file_hashes=True,
+                verify_pixel_shapes=True,
+            )
+        except Exception:
+            if marker_path.exists():
+                marker_path.unlink()
+            raise
         dataset_meta["audit_passed"] = audit_report["passed"]
 
     return dataset_meta

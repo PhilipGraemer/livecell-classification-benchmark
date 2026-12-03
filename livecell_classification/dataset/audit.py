@@ -8,8 +8,9 @@ correspondence, pixel array validity, and persisted reduced-data subsets.
 from __future__ import annotations
 
 import json
+import random
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 import h5py
 import numpy as np
@@ -21,8 +22,18 @@ from livecell_classification.config import (
     DATASET_SCHEMA_VERSION,
     PARTITIONS,
 )
-from livecell_classification.dataset.coco_splits import DatasetIntegrityError
+from livecell_classification.dataset.builder import (
+    ImageIndex,
+    _BoundedImageCache,
+    extract_masked_crop,
+)
+from livecell_classification.dataset.coco_splits import (
+    AnnotationRecord,
+    DatasetIntegrityError,
+    load_and_partition_coco,
+)
 from livecell_classification.dataset.manifest import (
+    assert_dataset_complete,
     compute_dataset_fingerprint,
     compute_split_fingerprint,
     compute_subset_fingerprint,
@@ -50,17 +61,30 @@ def audit_verified_dataset(
     verify_file_hashes: bool = True,
     verify_pixel_shapes: bool = True,
     max_pixel_checks_per_file: Optional[int] = None,
+    annotations_dir: Optional[str | Path] = None,
+    train_json: str = "livecell_coco_train.json",
+    val_json: str = "livecell_coco_val.json",
+    test_json: str = "livecell_coco_test.json",
+    train_val_images_dir: Optional[str | Path] = None,
+    test_images_dir: Optional[str | Path] = None,
+    pixel_reconstruction_samples: int = 0,
+    pixel_check_seed: int = 123,
 ) -> Dict[str, Any]:
     """Independently audit a verified dataset directory on disk (read-only).
+
+    When ``annotations_dir`` is provided, re-parses the raw COCO JSON files and
+    independently verifies sample identities, ordering, source images, and
+    partition assignments against the original annotations.
+    When ``pixel_reconstruction_samples > 0``, also reconstructs a deterministic
+    random sample of crops from source TIFF images and verifies exact pixel
+    and bounding-box parity against the stored HDF5 datasets.
 
     Raises :class:`DatasetIntegrityError` if any verification check fails.
     """
     root = Path(data_root)
     errors: List[str] = []
 
-    meta_path = root / "dataset_manifest.json"
-    if not meta_path.is_file():
-        raise DatasetIntegrityError(f"Missing dataset_manifest.json at {meta_path}")
+    assert_dataset_complete(root)
 
     meta = load_dataset_metadata(root)
     if meta.get("schema_version") != DATASET_SCHEMA_VERSION:
@@ -397,6 +421,131 @@ def audit_verified_dataset(
         if recomputed_sub_fp != sub_entry.get("subset_fingerprint") or recomputed_sub_fp != sub_meta.get("subset_fingerprint"):
             errors.append(f"Subset fingerprint mismatch for {pq_rel}")
 
+    # 7. Independent verification against raw COCO annotations (and sampled pixel reconstruction).
+    if pixel_reconstruction_samples > 0 and (
+        annotations_dir is None or train_val_images_dir is None or test_images_dir is None
+    ):
+        raise DatasetIntegrityError(
+            "pixel_reconstruction_samples > 0 requires annotations_dir, "
+            "train_val_images_dir, and test_images_dir."
+        )
+
+    coco_verified = False
+    pixel_reconstruction_checked = 0
+
+    if annotations_dir is not None:
+        plan = load_and_partition_coco(
+            annotations_dir,
+            train_json=train_json,
+            val_json=val_json,
+            test_json=test_json,
+            check_canonical_counts=check_canonical_counts,
+        )
+        if plan.coco_sha256 != meta.get("coco_sha256"):
+            errors.append(
+                "COCO annotation SHA-256 mismatch between raw files and dataset_manifest.json"
+            )
+
+        flat_records_by_part: Dict[str, List[AnnotationRecord]] = {}
+        for part in PARTITIONS:
+            recs: List[AnnotationRecord] = []
+            for ct in CELL_TYPES:
+                recs.extend(plan.records_by_partition_class[part][ct])
+            flat_records_by_part[part] = recs
+
+            tbl = tables[part]
+            if tbl.num_rows != len(recs):
+                errors.append(
+                    f"COCO-to-manifest row count mismatch for {part}: "
+                    f"coco={len(recs)}, manifest={tbl.num_rows}"
+                )
+                continue
+
+            m_sids = tbl["sample_id"].to_pylist()
+            m_fnames = tbl["crop_filename"].to_pylist()
+            m_cids = tbl["class_id"].to_pylist()
+            m_srcs = tbl["source_image"].to_pylist()
+            m_img_ids = tbl["image_id"].to_pylist()
+            m_ann_ids = tbl["annotation_id"].to_pylist()
+            m_coco_splits = tbl["source_coco_split"].to_pylist()
+            m_reassigned = tbl["reassigned_by_val_precedence"].to_pylist()
+
+            for i, rec in enumerate(recs):
+                if (
+                    m_sids[i] != rec.sample_id
+                    or m_fnames[i] != rec.crop_filename
+                    or m_cids[i] != rec.class_id
+                    or m_srcs[i] != rec.source_image
+                    or m_img_ids[i] != rec.image_id
+                    or m_ann_ids[i] != rec.annotation_id
+                    or m_coco_splits[i] != rec.source_coco_split
+                    or m_reassigned[i] != rec.reassigned_by_val_precedence
+                ):
+                    errors.append(
+                        f"COCO mismatch in {part}.parquet row {i}: "
+                        f"manifest=({m_sids[i]}, {m_coco_splits[i]}, {m_reassigned[i]}) "
+                        f"vs coco=({rec.sample_id}, {rec.source_coco_split}, {rec.reassigned_by_val_precedence})"
+                    )
+                    break
+
+        coco_verified = True
+
+        if pixel_reconstruction_samples > 0 and not errors:
+            tv_index = ImageIndex(train_val_images_dir)
+            test_index = ImageIndex(test_images_dir)
+            img_cache = _BoundedImageCache(max_items=8)
+
+            candidates: List[Tuple[str, int, AnnotationRecord, str, int]] = []
+            for part in PARTITIONS:
+                tbl = tables[part]
+                rels = tbl["hdf5_relpath"].to_pylist()
+                h5_idxs = tbl["h5_index"].to_pylist()
+                for row_i, rec in enumerate(flat_records_by_part[part]):
+                    candidates.append((part, row_i, rec, rels[row_i], int(h5_idxs[row_i])))
+
+            rng = random.Random(int(pixel_check_seed))
+            k = min(int(pixel_reconstruction_samples), len(candidates))
+            sampled = rng.sample(candidates, k)
+
+            h5_handles: Dict[str, h5py.File] = {}
+            try:
+                for part, _, rec, rel, h5_idx in sampled:
+                    idx_obj = test_index if part == "test" else tv_index
+                    src_path = idx_obj.resolve(rec.coco_file_name, rec.source_image)
+                    img_np = img_cache.get(f"{part}:{rec.source_image}", src_path)
+                    ref_rgb, ref_bbox, _ = extract_masked_crop(
+                        img_np, rec.segmentation, rec.bbox, sample_id=rec.sample_id
+                    )
+
+                    if rel not in h5_handles:
+                        h5_handles[rel] = h5py.File(root / rel, "r")
+                    hf = h5_handles[rel]
+                    got_shape = tuple(int(x) for x in hf["shapes"][h5_idx])
+                    got_bbox = tuple(int(x) for x in hf["bboxes"][h5_idx])
+                    got_rgb = hf["images"][h5_idx].reshape(got_shape)
+
+                    if got_shape != (ref_rgb.shape[0], ref_rgb.shape[1], 3):
+                        errors.append(
+                            f"Pixel reconstruction shape mismatch for {rec.sample_id}: "
+                            f"h5={got_shape} vs coco={ref_rgb.shape}"
+                        )
+                        break
+                    if got_bbox != ref_bbox:
+                        errors.append(
+                            f"Pixel reconstruction bbox mismatch for {rec.sample_id}: "
+                            f"h5={got_bbox} vs coco={ref_bbox}"
+                        )
+                        break
+                    if not np.array_equal(got_rgb, ref_rgb):
+                        errors.append(
+                            f"Pixel reconstruction array mismatch for {rec.sample_id} ({rel}[{h5_idx}])"
+                        )
+                        break
+                    pixel_reconstruction_checked += 1
+            finally:
+                for f in h5_handles.values():
+                    f.close()
+
     if errors:
         raise DatasetIntegrityError("Dataset audit failed:\n  - " + "\n  - ".join(errors))
 
@@ -409,4 +558,6 @@ def audit_verified_dataset(
         "source_image_counts": actual_image_counts,
         "crop_counts": actual_crop_counts,
         "subsets_verified": len(meta.get("subsets", [])),
+        "coco_verified": coco_verified,
+        "pixel_reconstruction_checked": pixel_reconstruction_checked,
     }

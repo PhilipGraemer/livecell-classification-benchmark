@@ -6,7 +6,7 @@ verified dataset builder and segmentation-crop-checker pipeline::
     images[i]   : vlen uint8  (flattened pixel data)
     shapes[i]   : (H, W, C)   (per-crop shape)
 
-Two explicit preprocessing modes are supported:
+Three explicit preprocessing modes are supported:
 
 - ``legacy_stretch`` (mandatory default for matched benchmark remediation):
   direct stretch resize to ``(img_size, img_size)`` matching historical runs.
@@ -14,6 +14,9 @@ Two explicit preprocessing modes are supported:
   common isotropic scaling against a configurable reference canvas size
   (e.g., training-split-only p99 of ``max(H, W)``), centered on a black canvas,
   downscaling oversized cells to fit rather than cropping.
+- ``aspect_ratio_pad`` (opt-in):
+  isotropically resizes each cell so its longer side fits ``img_size``, then
+  centers it on a black canvas (preserves aspect ratio but not relative cell size).
 """
 
 from __future__ import annotations
@@ -31,6 +34,7 @@ from torchvision import transforms
 
 from livecell_classification.config import DEFAULT_SUBSET_SEED, PARTITIONS
 from livecell_classification.dataset.manifest import (
+    assert_dataset_complete,
     load_dataset_metadata,
     load_split_manifest,
     load_subset_manifest,
@@ -39,7 +43,12 @@ from livecell_classification.dataset.manifest import (
 
 Sample = Tuple[str, int, int]  # (hdf5_path, label, index_in_file)
 
-PREPROCESSING_MODES: Tuple[str, ...] = ("legacy_stretch", "fixed_scale_pad")
+PREPROCESSING_MODES: Tuple[str, ...] = ("legacy_stretch", "fixed_scale_pad", "aspect_ratio_pad")
+
+NORM_PRESETS: Dict[str, Tuple[Tuple[float, float, float], Tuple[float, float, float]]] = {
+    "half": ((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
+    "imagenet": ((0.485, 0.456, 0.406), (0.229, 0.224, 0.225)),
+}
 
 
 # ──────────────────────────────────────────────────────────────────────
@@ -118,6 +127,7 @@ def load_manifest_samples(
         raise ValueError(f"Unknown partition {partition!r}; expected one of {PARTITIONS}")
 
     root = Path(data_root)
+    assert_dataset_complete(root)
     meta = load_dataset_metadata(root)
     split_fp = meta["split_fingerprints"][partition]
     ds_fp = meta["dataset_fingerprint"]
@@ -259,6 +269,7 @@ def resolve_fixed_scale_pad_metadata(
     ``max(crop_height, crop_width)`` recorded in ``dataset_manifest.json``.
     """
     root = Path(data_root)
+    assert_dataset_complete(root)
     meta = load_dataset_metadata(root)
 
     if ref_canvas_size is None:
@@ -322,6 +333,63 @@ def resolve_fixed_scale_pad_metadata(
 # Transforms
 # ──────────────────────────────────────────────────────────────────────
 
+class AspectRatioPad:
+    """Isotropically resize each crop to fit ``target_size`` and center on a black canvas.
+
+    Preserves per-cell aspect ratio without preserving relative cell size across crops.
+    """
+
+    def __init__(
+        self,
+        target_size: int = 224,
+        interpolation: int = Image.BILINEAR,
+    ) -> None:
+        if target_size <= 0:
+            raise ValueError(f"target_size must be positive, got {target_size}")
+        self.target_size = int(target_size)
+        self.interpolation = interpolation
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        w, h = img.size
+        if w <= 0 or h <= 0:
+            raise ValueError(f"Cannot transform empty image with size {(w, h)}")
+
+        scale = self.target_size / float(max(w, h))
+        new_w = max(1, min(self.target_size, int(round(w * scale))))
+        new_h = max(1, min(self.target_size, int(round(h * scale))))
+
+        resized = img.resize((new_w, new_h), resample=self.interpolation)
+        canvas = Image.new("RGB", (self.target_size, self.target_size), (0, 0, 0))
+        offset_x = (self.target_size - new_w) // 2
+        offset_y = (self.target_size - new_h) // 2
+        canvas.paste(resized, (offset_x, offset_y))
+        return canvas
+
+    def __repr__(self) -> str:
+        return (
+            f"{self.__class__.__name__}(target_size={self.target_size}, "
+            f"interpolation={self.interpolation})"
+        )
+
+
+def resolve_normalization(
+    norm_preset: Optional[str] = None,
+    norm_mean: Optional[Sequence[float]] = None,
+    norm_std: Optional[Sequence[float]] = None,
+) -> Tuple[List[float], List[float]]:
+    """Resolve channel mean/std from explicit sequences or a named preset."""
+    if norm_mean is not None or norm_std is not None:
+        if norm_mean is None or norm_std is None or len(norm_mean) != 3 or len(norm_std) != 3:
+            raise ValueError("Both norm_mean and norm_std must be 3-element sequences when specified")
+        return [float(x) for x in norm_mean], [float(x) for x in norm_std]
+
+    key = norm_preset or "half"
+    if key not in NORM_PRESETS:
+        raise ValueError(f"Unknown norm_preset={key!r}; expected one of {tuple(NORM_PRESETS.keys())}")
+    mean, std = NORM_PRESETS[key]
+    return list(mean), list(std)
+
+
 def _validate_preprocessing_mode(
     preprocessing_mode: str,
     ref_canvas_size: Optional[float],
@@ -339,6 +407,24 @@ def _validate_preprocessing_mode(
         )
 
 
+def _build_resize_op(
+    img_size: int,
+    interp: int,
+    preprocessing_mode: str,
+    ref_canvas_size: Optional[float],
+):
+    _validate_preprocessing_mode(preprocessing_mode, ref_canvas_size)
+    if preprocessing_mode == "legacy_stretch":
+        return transforms.Resize((img_size, img_size), interpolation=interp)
+    if preprocessing_mode == "fixed_scale_pad":
+        return FixedScalePad(
+            target_size=img_size,
+            ref_canvas_size=float(ref_canvas_size),
+            interpolation=interp,
+        )
+    return AspectRatioPad(target_size=img_size, interpolation=interp)
+
+
 def make_train_transform(
     img_size: int = 224,
     rot_deg: int = 10,
@@ -346,23 +432,18 @@ def make_train_transform(
     *,
     preprocessing_mode: str = "legacy_stretch",
     ref_canvas_size: Optional[float] = None,
+    norm_preset: Optional[str] = None,
+    norm_mean: Optional[Sequence[float]] = None,
+    norm_std: Optional[Sequence[float]] = None,
 ) -> transforms.Compose:
-    """Training transform with configurable augmentation and preprocessing mode.
+    """Training transform with configurable augmentation, preprocessing, and normalization.
 
     ``preprocessing_mode='legacy_stretch'`` (default) reproduces the exact
     historical benchmark preprocessing.
     """
-    _validate_preprocessing_mode(preprocessing_mode, ref_canvas_size)
     interp = Image.BICUBIC if teacher_max else Image.BILINEAR
-
-    if preprocessing_mode == "legacy_stretch":
-        resize_op = transforms.Resize((img_size, img_size), interpolation=interp)
-    else:
-        resize_op = FixedScalePad(
-            target_size=img_size,
-            ref_canvas_size=float(ref_canvas_size),
-            interpolation=interp,
-        )
+    resize_op = _build_resize_op(img_size, interp, preprocessing_mode, ref_canvas_size)
+    mean, std = resolve_normalization(norm_preset, norm_mean, norm_std)
 
     ops = [resize_op, transforms.RandomHorizontalFlip()]
     if teacher_max:
@@ -371,7 +452,7 @@ def make_train_transform(
     ops.extend([
         transforms.RandomRotation(rot_deg),
         transforms.ToTensor(),
-        transforms.Normalize(mean=[0.5] * 3, std=[0.5] * 3),
+        transforms.Normalize(mean=mean, std=std),
     ])
     return transforms.Compose(ops)
 
@@ -382,22 +463,17 @@ def make_eval_transform(
     *,
     preprocessing_mode: str = "legacy_stretch",
     ref_canvas_size: Optional[float] = None,
+    norm_preset: Optional[str] = None,
+    norm_mean: Optional[Sequence[float]] = None,
+    norm_std: Optional[Sequence[float]] = None,
 ) -> transforms.Compose:
-    """Evaluation transform: resize (or fixed-scale pad) and normalise only."""
-    _validate_preprocessing_mode(preprocessing_mode, ref_canvas_size)
+    """Evaluation transform: resize (or pad) and normalise only."""
     interp = Image.BICUBIC if teacher_max else Image.BILINEAR
-
-    if preprocessing_mode == "legacy_stretch":
-        resize_op = transforms.Resize((img_size, img_size), interpolation=interp)
-    else:
-        resize_op = FixedScalePad(
-            target_size=img_size,
-            ref_canvas_size=float(ref_canvas_size),
-            interpolation=interp,
-        )
+    resize_op = _build_resize_op(img_size, interp, preprocessing_mode, ref_canvas_size)
+    mean, std = resolve_normalization(norm_preset, norm_mean, norm_std)
 
     return transforms.Compose([
         resize_op,
         transforms.ToTensor(),
-        transforms.Normalize(mean=[0.5] * 3, std=[0.5] * 3),
+        transforms.Normalize(mean=mean, std=std),
     ])

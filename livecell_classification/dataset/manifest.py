@@ -22,6 +22,9 @@ from livecell_classification.config import (
     DEFAULT_SUBSET_SEED,
     PARTITIONS,
 )
+from livecell_classification.dataset.coco_splits import DatasetIntegrityError
+
+COMPLETION_MARKER_NAME = "_BUILD_COMPLETE.json"
 
 MANIFEST_SCHEMA = pa.schema([
     ("sample_id", pa.string()),
@@ -184,6 +187,66 @@ def load_dataset_metadata(data_root: str | Path) -> Dict[str, Any]:
     meta_path = Path(data_root) / "dataset_manifest.json"
     with meta_path.open("r", encoding="utf-8") as f:
         return json.load(f)
+
+
+def assert_dataset_complete(data_root: str | Path) -> Dict[str, Any]:
+    """Verify that a dataset build completed atomically and is safe to consume.
+
+    Checks that ``_BUILD_COMPLETE.json`` and ``dataset_manifest.json`` exist,
+    no leftover ``*.partial`` files remain under ``data_root``, and the marker's
+    recorded ``dataset_manifest_sha256``, ``dataset_fingerprint``, and
+    ``split_fingerprints`` match ``dataset_manifest.json``.
+    """
+    root = Path(data_root)
+    marker_path = root / COMPLETION_MARKER_NAME
+    manifest_path = root / "dataset_manifest.json"
+
+    if not manifest_path.is_file():
+        raise DatasetIntegrityError(
+            f"Incomplete dataset at {root}: missing dataset_manifest.json"
+        )
+    if not marker_path.is_file():
+        raise DatasetIntegrityError(
+            f"Incomplete or interrupted dataset build at {root}: "
+            f"missing completion marker {COMPLETION_MARKER_NAME}"
+        )
+
+    partial_files = [str(p.relative_to(root)) for p in root.rglob("*.partial")]
+    if partial_files:
+        raise DatasetIntegrityError(
+            f"Incomplete dataset build at {root}: leftover partial files {partial_files[:5]}"
+        )
+
+    with marker_path.open("r", encoding="utf-8") as f:
+        marker = json.load(f)
+    with manifest_path.open("r", encoding="utf-8") as f:
+        manifest = json.load(f)
+
+    if marker.get("status") != "complete":
+        raise DatasetIntegrityError(
+            f"Invalid completion marker status={marker.get('status')!r} at {marker_path}"
+        )
+    if marker.get("schema_version") != manifest.get("schema_version"):
+        raise DatasetIntegrityError(
+            f"Completion marker schema_version mismatch at {root}: "
+            f"marker={marker.get('schema_version')!r} vs manifest={manifest.get('schema_version')!r}"
+        )
+    if marker.get("dataset_fingerprint") != manifest.get("dataset_fingerprint"):
+        raise DatasetIntegrityError(
+            f"Completion marker dataset_fingerprint mismatch at {root}"
+        )
+    if marker.get("split_fingerprints") != manifest.get("split_fingerprints"):
+        raise DatasetIntegrityError(
+            f"Completion marker split_fingerprints mismatch at {root}"
+        )
+    actual_manifest_sha = sha256_file(manifest_path)
+    if marker.get("dataset_manifest_sha256") != actual_manifest_sha:
+        raise DatasetIntegrityError(
+            f"Completion marker dataset_manifest_sha256 mismatch at {root}: "
+            f"marker={marker.get('dataset_manifest_sha256')} vs actual={actual_manifest_sha}"
+        )
+
+    return marker
 
 
 def load_split_manifest(data_root: str | Path, partition: str) -> pa.Table:

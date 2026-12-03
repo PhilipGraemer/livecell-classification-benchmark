@@ -18,8 +18,10 @@ from livecell_classification.dataset.coco_splits import (
     load_and_partition_coco,
 )
 from livecell_classification.dataset.manifest import (
+    COMPLETION_MARKER_NAME,
     MANIFEST_SCHEMA,
     SUBSET_SCHEMA,
+    assert_dataset_complete,
     compute_and_save_subset,
     compute_dataset_fingerprint,
     compute_split_fingerprint,
@@ -33,12 +35,14 @@ from livecell_classification.dataset.manifest import (
 
 __all__ = [
     "AnnotationRecord",
+    "COMPLETION_MARKER_NAME",
     "DATASET_SCHEMA_VERSION",
     "DatasetIntegrityError",
     "ImageIndex",
     "MANIFEST_SCHEMA",
     "PartitionPlan",
     "SUBSET_SCHEMA",
+    "assert_dataset_complete",
     "audit_verified_dataset",
     "build_verified_dataset",
     "cell_type_from_filename",

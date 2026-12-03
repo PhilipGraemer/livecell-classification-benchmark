@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import nullcontext
 from typing import Dict, Optional
 
 import numpy as np
@@ -37,18 +38,25 @@ def evaluate(
     use_amp: bool = True,
     amp_dtype: torch.dtype = torch.float16,
     teacher_preds: Optional[np.ndarray] = None,
+    return_predictions: bool = False,
 ) -> Dict[str, object]:
     """Comprehensive evaluation on a data split.
 
     Returns a dict with accuracy, macro_f1, balanced_accuracy, ECE,
-    teacher agreement, per-class recall, and raw arrays.
+    teacher agreement, and per-class recall (plus optional raw predictions).
     """
     model.eval()
     all_preds, all_labels, all_probs = [], [], []
+    amp_enabled = bool(use_amp and device.type == "cuda")
 
     for images, labels in loader:
         images = images.to(device, non_blocking=True)
-        with torch.amp.autocast("cuda", enabled=use_amp, dtype=amp_dtype):
+        ctx = (
+            torch.amp.autocast("cuda", enabled=True, dtype=amp_dtype)
+            if amp_enabled
+            else nullcontext()
+        )
+        with ctx:
             logits = model(images)
         probs = F.softmax(logits, dim=1)
         all_preds.append(logits.argmax(dim=1).cpu().numpy())
@@ -69,7 +77,7 @@ def evaluate(
         if teacher_preds is not None else None
     )
 
-    return {
+    out: Dict[str, object] = {
         "accuracy": acc,
         "macro_f1": macro_f1,
         "balanced_accuracy": bal_acc,
@@ -77,3 +85,8 @@ def evaluate(
         "ece": float(ece),
         "agreement_with_teacher": agreement,
     }
+    if return_predictions:
+        out["predictions"] = preds
+        out["labels"] = labels_np
+        out["probabilities"] = probs_np
+    return out

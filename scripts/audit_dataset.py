@@ -42,6 +42,33 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional cap on pixel buffer checks per HDF5 file.",
     )
     ap.add_argument(
+        "--annotations-dir",
+        default=None,
+        help="Optional directory with livecell_coco_{train,val,test}.json for independent COCO verification.",
+    )
+    ap.add_argument(
+        "--train-val-images-dir",
+        default=None,
+        help="Root directory of train/val TIFFs (required when --verify-pixel-reconstruction > 0).",
+    )
+    ap.add_argument(
+        "--test-images-dir",
+        default=None,
+        help="Root directory of test TIFFs (required when --verify-pixel-reconstruction > 0).",
+    )
+    ap.add_argument(
+        "--verify-pixel-reconstruction",
+        type=int,
+        default=0,
+        help="Number of crops to independently reconstruct from source TIFFs and compare against HDF5 (default: 0).",
+    )
+    ap.add_argument(
+        "--pixel-check-seed",
+        type=int,
+        default=123,
+        help="Random seed for sampled pixel reconstruction checks (default: 123).",
+    )
+    ap.add_argument(
         "--report-out",
         default=None,
         help="Optional path to write the JSON audit report.",
@@ -60,6 +87,11 @@ def main(argv: list[str] | None = None) -> int:
             verify_file_hashes=not args.skip_file_hashes,
             verify_pixel_shapes=not args.skip_pixel_checks,
             max_pixel_checks_per_file=args.max_pixel_checks_per_file,
+            annotations_dir=args.annotations_dir,
+            train_val_images_dir=args.train_val_images_dir,
+            test_images_dir=args.test_images_dir,
+            pixel_reconstruction_samples=args.verify_pixel_reconstruction,
+            pixel_check_seed=args.pixel_check_seed,
         )
     except DatasetIntegrityError as exc:
         print(f"[AUDIT FAILED]\n{exc}", file=sys.stderr)

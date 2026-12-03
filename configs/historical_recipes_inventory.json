@@ -1,0 +1,998 @@
+{
+  "schema_version": "1.0",
+  "provenance_note": "Recovered strictly from staged ARCHIE Python scripts under archie_ref/reruns/. Fields whose exact production CLI flags came from Slurm submission scripts or train_meta.json (not yet staged) are explicitly marked script_cli_default_unverified_against_slurm or unresolved.",
+  "staged_reference_scripts": [
+    "CNN_reruns.py",
+    "enb5_reruns.py",
+    "swin_reruns.py",
+    "vit_reruns.py",
+    "dinov3_reruns.py",
+    "nigoki_reruns.py",
+    "nigiri_reruns.py"
+  ],
+  "missing_reference_artifacts": [
+    "Slurm submission scripts (*.sh / *.slurm) for classification reruns",
+    "Historical train_meta.json / experiment_config.json outputs",
+    "train_resnet2_baseline.py",
+    "train_b0_baseline.py"
+  ],
+  "recipes": {
+    "custom_cnn_historical": {
+      "recipe_id": "custom_cnn_historical",
+      "protocol_class": "historical_reproduction",
+      "source_script": "CNN_reruns.py",
+      "verification_status": "confirmed_hardcoded",
+      "description": "CustomCNN (EnhancedCNN) from-scratch baseline from CNN_reruns.py.",
+      "config": {
+        "model_name": "custom_cnn",
+        "pretrained_methods": ["scratch"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 5,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.01,
+          "wd_exclusion_policy": "none"
+        },
+        "llrd": {
+          "family": "none",
+          "factor": 1.0,
+          "swin_depths": null
+        },
+        "max_grad_norm": 0.0,
+        "scheduler": {
+          "name": "reduce_on_plateau",
+          "warmup_epochs": 0,
+          "plateau_factor": 0.1,
+          "plateau_patience": 3
+        },
+        "batch_size": 128,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": false,
+          "activation_checkpointing": false
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_acc",
+          "patience": 5,
+          "epochs": 100
+        },
+        "checkpoint_selection": {
+          "mode": "val_acc",
+          "primary_metric": "val_acc"
+        },
+        "seeds": [42, 43, 44],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "model_name": "confirmed_from_script",
+        "optimizer": "confirmed_from_script (torch.optim.AdamW default weight_decay=0.01, no exclusions)",
+        "scheduler": "confirmed_from_script (ReduceLROnPlateau factor=0.1 patience=3 on val_loss)",
+        "early_stopping": "confirmed_from_script (val_acc patience=5, epochs=100)",
+        "augmentation": "confirmed_from_script (rot_deg=5)",
+        "precision": "confirmed_from_script (torch.cuda.amp.autocast fp16)"
+      },
+      "unresolved_notes": [
+        "All hyperparameters are hardcoded directly in CNN_reruns.py (no CLI overrides)."
+      ]
+    },
+    "enb5_historical": {
+      "recipe_id": "enb5_historical",
+      "protocol_class": "historical_reproduction",
+      "source_script": "enb5_reruns.py",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "description": "EfficientNet-B5 baseline (scratch & pretrained) from enb5_reruns.py.",
+      "config": {
+        "model_name": "efficientnet_b5",
+        "pretrained_methods": ["pretrained", "scratch"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 5,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.01,
+          "wd_exclusion_policy": "none"
+        },
+        "llrd": {
+          "family": "none",
+          "factor": 1.0,
+          "swin_depths": null
+        },
+        "max_grad_norm": 0.0,
+        "scheduler": {
+          "name": "reduce_on_plateau",
+          "warmup_epochs": 0,
+          "plateau_factor": 0.1,
+          "plateau_patience": 3
+        },
+        "batch_size": 128,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": false,
+          "activation_checkpointing": false
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_acc",
+          "patience": 5,
+          "epochs": 100
+        },
+        "checkpoint_selection": {
+          "mode": "val_acc",
+          "primary_metric": "val_acc"
+        },
+        "seeds": [42, 43],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": true,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "model_name": "confirmed_from_script (timm 'efficientnet_b5')",
+        "optimizer": "confirmed_from_script (AdamW lr=1e-4, PyTorch default weight_decay=0.01, no exclusions)",
+        "scheduler": "confirmed_from_script (ReduceLROnPlateau factor=0.1 patience=3)",
+        "early_stopping": "confirmed_from_script (val_acc patience=5, epochs=100)",
+        "worker_init_seeding": "confirmed_from_script (worker_init_fn passed to DataLoaders)",
+        "seeds": "script_cli_default_unverified_against_slurm (docstring example [42, 43]; verify seed 44 in Slurm)"
+      },
+      "unresolved_notes": [
+        "enb5_reruns.py hardcodes timm model 'efficientnet_b5', whereas nigoki_reruns.py supports 'tf_efficientnet_b5.ns_jft_in1k'.",
+        "Check Slurm logs on ARCHIE to confirm whether seed 44 was also run."
+      ]
+    },
+    "swin_b_historical": {
+      "recipe_id": "swin_b_historical",
+      "protocol_class": "historical_reproduction",
+      "source_script": "swin_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "Swin-B (pretrained only) from swin_reruns.py.",
+      "config": {
+        "model_name": "swin_base_patch4_window7_224.ms_in22k",
+        "pretrained_methods": ["pretrained"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "imagenet",
+          "mean": [0.485, 0.456, 0.406],
+          "std": [0.229, 0.224, 0.225]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.05,
+          "wd_exclusion_policy": "swin"
+        },
+        "llrd": {
+          "family": "swin",
+          "factor": 0.85,
+          "swin_depths": [2, 2, 18, 2]
+        },
+        "max_grad_norm": 1.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 128,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_acc",
+          "patience": 15,
+          "epochs": 200
+        },
+        "checkpoint_selection": {
+          "mode": "val_acc",
+          "primary_metric": "val_acc"
+        },
+        "seeds": [42, 43],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "model_name": "confirmed_from_script",
+        "normalization": "confirmed_from_script (ImageNet mean/std)",
+        "llrd": "confirmed_from_script (Swin depths=[2,2,18,2], default factor=0.85)",
+        "cli_hyperparameters": "script_cli_default_unverified_against_slurm (verify Slurm overrides e.g. --llrd-factor)"
+      },
+      "unresolved_notes": [
+        "Verify via ARCHIE Slurm/experiment_config.json whether --llrd-factor 0.85 or 1.0 was passed in production."
+      ]
+    },
+    "vit_b16_historical": {
+      "recipe_id": "vit_b16_historical",
+      "protocol_class": "historical_reproduction",
+      "source_script": "vit_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "ViT-B/16 (pretrained + scratch) from vit_reruns.py.",
+      "config": {
+        "model_name": "vit_base_patch16_224",
+        "pretrained_methods": ["pretrained", "scratch"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.05,
+          "wd_exclusion_policy": "default"
+        },
+        "llrd": {
+          "family": "vit",
+          "factor": 0.85,
+          "swin_depths": null
+        },
+        "max_grad_norm": 1.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 128,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_acc",
+          "patience": 15,
+          "epochs": 200
+        },
+        "checkpoint_selection": {
+          "mode": "val_acc",
+          "primary_metric": "val_acc"
+        },
+        "seeds": [42, 43],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "model_name": "confirmed_from_script (code line 522 hardcodes 'vit_base_patch16_224'; docstring mentions augreg_in21k_ft_in1k)",
+        "normalization": "confirmed_from_script (code lines 492/497 use [0.5]*3 despite comment)",
+        "cli_hyperparameters": "script_cli_default_unverified_against_slurm"
+      },
+      "unresolved_notes": [
+        "Docstring in vit_reruns.py mentions vit_base_patch16_224.augreg_in21k_ft_in1k, but executed code line 522 hardcodes vit_base_patch16_224. Check nigoki_reruns.py runs / Slurm scripts on ARCHIE to see which weight tag was used."
+      ]
+    },
+    "dinov3_vitb16_historical": {
+      "recipe_id": "dinov3_vitb16_historical",
+      "protocol_class": "historical_reproduction",
+      "source_script": "dinov3_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "DINOv3 ViT-B/16 exploratory runs from dinov3_reruns.py.",
+      "config": {
+        "model_name": "vit_base_patch16_dinov3.lvd1689m",
+        "pretrained_methods": ["pretrained", "scratch"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "imagenet",
+          "mean": [0.485, 0.456, 0.406],
+          "std": [0.229, 0.224, 0.225]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.05,
+          "wd_exclusion_policy": "dinov3"
+        },
+        "llrd": {
+          "family": "dinov3",
+          "factor": 0.85,
+          "swin_depths": null
+        },
+        "max_grad_norm": 1.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 128,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_acc",
+          "patience": 15,
+          "epochs": 200
+        },
+        "checkpoint_selection": {
+          "mode": "val_acc",
+          "primary_metric": "val_acc"
+        },
+        "seeds": [42],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "model_name": "script_cli_default_unverified_against_slurm",
+        "normalization": "confirmed_from_script (ImageNet mean/std)",
+        "wd_exclusion_policy": "confirmed_from_script (no_weight_decay + ndim<=1 + bias/norm/cls_token/pos_embed/rope)"
+      },
+      "unresolved_notes": [
+        "Verify whether Slurm scripts overrode --llrd-factor, --seeds, or --model-name."
+      ]
+    },
+    "nigoki_eva02_default": {
+      "recipe_id": "nigoki_eva02_default",
+      "protocol_class": "historical_reproduction",
+      "source_script": "nigoki_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "EVA-02 B/14 two-phase runner defaults from nigoki_reruns.py.",
+      "config": {
+        "model_name": "eva02_base_patch14_224.mim_in22k",
+        "pretrained_methods": ["pretrained", "scratch"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.0,
+          "wd_exclusion_policy": "default"
+        },
+        "llrd": {
+          "family": "vit",
+          "factor": 1.0,
+          "swin_depths": null
+        },
+        "max_grad_norm": 0.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 128,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_loss",
+          "patience": 15,
+          "epochs": 200
+        },
+        "checkpoint_selection": {
+          "mode": "dual",
+          "primary_metric": "val_loss"
+        },
+        "seeds": [42, 43],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "all_defaults": "script_cli_default_unverified_against_slurm (matches nigoki_reruns.py argparse defaults)"
+      },
+      "unresolved_notes": [
+        "Verify Slurm flags on ARCHIE for EVA-02 teacher vs benchmark runs (e.g. --weight-decay, --llrd-factor, --teacher-max, --ema-decay, --no-early-stopping, --label-smoothing)."
+      ]
+    },
+    "nigoki_vits8_dino_template": {
+      "recipe_id": "nigoki_vits8_dino_template",
+      "protocol_class": "historical_reproduction",
+      "source_script": "nigoki_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "ViT-S/8 DINO template via nigoki_reruns.py (batch_size=64, grad_accum=2 -> effective_batch_size=128).",
+      "config": {
+        "model_name": "vit_small_patch8_224.dino",
+        "pretrained_methods": ["pretrained", "scratch"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.0,
+          "wd_exclusion_policy": "default"
+        },
+        "llrd": {
+          "family": "vit",
+          "factor": 1.0,
+          "swin_depths": null
+        },
+        "max_grad_norm": 0.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 64,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_loss",
+          "patience": 15,
+          "epochs": 200
+        },
+        "checkpoint_selection": {
+          "mode": "dual",
+          "primary_metric": "val_loss"
+        },
+        "seeds": [42, 43],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "model_name": "script_cli_default_unverified_against_slurm (matches README/train.py example)",
+        "batch_size": "script_cli_default_unverified_against_slurm (64 with effective_batch_size=128)",
+        "optimizer_and_llrd": "script_cli_default_unverified_against_slurm (verify ARCHIE train_meta.json)"
+      },
+      "unresolved_notes": [
+        "Check ARCHIE train_meta.json / Slurm script for ViT-S/8 to confirm exact lr, weight_decay, llrd_factor, and scratch weights run."
+      ]
+    },
+    "nigoki_enb5_teacher_template": {
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "protocol_class": "historical_reproduction",
+      "source_script": "nigoki_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "EfficientNet-B5 (tf_efficientnet_b5.ns_jft_in1k) via nigoki_reruns.py (dual checkpointing + EfficientNet LLRD + optional teacher-max/EMA).",
+      "config": {
+        "model_name": "tf_efficientnet_b5.ns_jft_in1k",
+        "pretrained_methods": ["pretrained", "scratch"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.0,
+          "wd_exclusion_policy": "default"
+        },
+        "llrd": {
+          "family": "efficientnet",
+          "factor": 1.0,
+          "swin_depths": null
+        },
+        "max_grad_norm": 0.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 128,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": "final_epoch",
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_loss",
+          "patience": 15,
+          "epochs": 200
+        },
+        "checkpoint_selection": {
+          "mode": "dual",
+          "primary_metric": "val_loss"
+        },
+        "seeds": [42, 43],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "llrd_family": "confirmed_from_script (nigoki_reruns.py get_efficientnet_param_groups)",
+        "cli_hyperparameters": "script_cli_default_unverified_against_slurm"
+      },
+      "unresolved_notes": [
+        "Verify ARCHIE Slurm scripts / train_meta.json for EN-B5 teacher training (--teacher-max, --ema-decay 0.9999, --no-early-stopping, --label-smoothing, --llrd-factor)."
+      ]
+    },
+    "nigiri_dinov3_eupe_probe": {
+      "recipe_id": "nigiri_dinov3_eupe_probe",
+      "protocol_class": "historical_reproduction",
+      "source_script": "nigiri_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "DINOv3 EUPE ViT-B/16 probe with global_pool='token' from nigiri_reruns.py.",
+      "config": {
+        "model_name": "vit_base_patch16_dinov3_qkvb.eupe_lvd1689m",
+        "pretrained_methods": ["pretrained"],
+        "architectural_modifications": {
+          "global_pool": "token",
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.0,
+          "wd_exclusion_policy": "nigiri"
+        },
+        "llrd": {
+          "family": "vit",
+          "factor": 1.0,
+          "swin_depths": null
+        },
+        "max_grad_norm": 0.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 64,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.1,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_loss",
+          "patience": 5,
+          "epochs": 50
+        },
+        "checkpoint_selection": {
+          "mode": "dual",
+          "primary_metric": "val_loss"
+        },
+        "seeds": [42],
+        "subset_seed": 123,
+        "data_fractions": [1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "model_name_and_global_pool": "confirmed_from_script (nigiri_reruns.py docstring lines 8-10)",
+        "normalization": "confirmed_from_script ([0.5]*3 in make_transforms)",
+        "cli_defaults": "script_cli_default_unverified_against_slurm"
+      },
+      "unresolved_notes": [
+        "Verify whether Slurm scripts overrode --epochs, --patience, --lr, --weight-decay, or --llrd-factor."
+      ]
+    },
+    "nigiri_eva02_patch_probe": {
+      "recipe_id": "nigiri_eva02_patch_probe",
+      "protocol_class": "historical_reproduction",
+      "source_script": "nigiri_reruns.py",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "description": "EVA-02 B/14 patch-size transplant probe (e.g., patch_size_override=8 or 7) from nigiri_reruns.py.",
+      "config": {
+        "model_name": "eva02_base_patch14_224.mim_in22k",
+        "pretrained_methods": ["pretrained"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 8,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "half",
+          "mean": [0.5, 0.5, 0.5],
+          "std": [0.5, 0.5, 0.5]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.0,
+          "wd_exclusion_policy": "nigiri"
+        },
+        "llrd": {
+          "family": "vit",
+          "factor": 1.0,
+          "swin_depths": null
+        },
+        "max_grad_norm": 0.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 64,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.1,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_loss",
+          "patience": 5,
+          "epochs": 50
+        },
+        "checkpoint_selection": {
+          "mode": "dual",
+          "primary_metric": "val_loss"
+        },
+        "seeds": [42],
+        "subset_seed": 123,
+        "data_fractions": [1.0],
+        "rng_behavior": {
+          "seed_per_fraction": false,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": false
+        }
+      },
+      "field_provenance": {
+        "patch_size_override": "confirmed_from_script (8 or 7 via model.set_input_size)",
+        "cli_defaults": "script_cli_default_unverified_against_slurm"
+      },
+      "unresolved_notes": [
+        "Set --patch-size-override 8 or 7 as needed; verify Slurm batch size / epochs / lr on ARCHIE."
+      ]
+    },
+    "resnet2_baseline_unresolved": {
+      "recipe_id": "resnet2_baseline_unresolved",
+      "protocol_class": "historical_reproduction",
+      "source_script": "train_resnet2_baseline.py (NOT STAGED)",
+      "verification_status": "unresolved_script_not_staged",
+      "description": "ResNet2 baseline script was not included in archie_ref/reruns/; hyperparameters are not guessed.",
+      "config": {
+        "model_name": "resnet2",
+        "pretrained_methods": ["scratch"],
+        "preprocessing_mode": "legacy_stretch",
+        "subset_seed": 123
+      },
+      "field_provenance": {
+        "model_name": "confirmed_from_repo (livecell_classification/models/resnet2.py)",
+        "hyperparameters": "unresolved"
+      },
+      "unresolved_notes": [
+        "Recover train_resnet2_baseline.py and its Slurm/experiment_config.json from ARCHIE before running matched ResNet2 reproduction."
+      ]
+    },
+    "enb0_baseline_unresolved": {
+      "recipe_id": "enb0_baseline_unresolved",
+      "protocol_class": "historical_reproduction",
+      "source_script": "train_b0_baseline.py (NOT STAGED)",
+      "verification_status": "unresolved_script_not_staged",
+      "description": "EfficientNet-B0 baseline script was not included in archie_ref/reruns/; hyperparameters are not guessed.",
+      "config": {
+        "model_name": null,
+        "pretrained_methods": ["pretrained", "scratch"],
+        "preprocessing_mode": "legacy_stretch",
+        "subset_seed": 123
+      },
+      "field_provenance": {
+        "model_name": "unresolved (verify 'efficientnet_b0' vs 'tf_efficientnet_b0.ns_jft_in1k')",
+        "hyperparameters": "unresolved"
+      },
+      "unresolved_notes": [
+        "Recover train_b0_baseline.py and its Slurm/experiment_config.json from ARCHIE before running matched EN-B0 reproduction."
+      ]
+    },
+    "phasedino_dinov3_vitl16_template": {
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "protocol_class": "future_phasedino_template",
+      "source_script": "new_m2_template",
+      "verification_status": "future_evaluation_template",
+      "description": "Template for evaluating DINOv3 ViT-L/16-based PhaseDINO local checkpoints (full fine-tune or linear probe).",
+      "config": {
+        "model_name": "vit_large_patch16_dinov3.lvd1689m",
+        "pretrained_methods": ["pretrained"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "imagenet",
+          "mean": [0.485, 0.456, 0.406],
+          "std": [0.229, 0.224, 0.225]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.05,
+          "wd_exclusion_policy": "dinov3"
+        },
+        "llrd": {
+          "family": "dinov3",
+          "factor": 0.85,
+          "swin_depths": null
+        },
+        "max_grad_norm": 1.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 64,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_loss",
+          "patience": 15,
+          "epochs": 100
+        },
+        "checkpoint_selection": {
+          "mode": "dual",
+          "primary_metric": "val_loss"
+        },
+        "seeds": [42, 43],
+        "subset_seed": 123,
+        "data_fractions": [0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": true,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": true
+        }
+      },
+      "field_provenance": {
+        "template": "future_phasedino_template (pass --pretrained-weights, --probe-mode full|linear, and optional --preprocessing-mode fixed_scale_pad|aspect_ratio_pad)"
+      },
+      "unresolved_notes": [
+        "Supply --pretrained-weights /path/to/phasedino.pth and verify normalization mean/std matches PhaseDINO pretraining."
+      ]
+    }
+  }
+}
