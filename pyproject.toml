@@ -22,6 +22,9 @@ dependencies = [
     "scikit-learn>=1.0",
     "matplotlib>=3.5",
     "seaborn>=0.12",
+    "pyarrow>=12.0",
+    "pycocotools>=2.0",
+    "tqdm>=4.60",
 ]
 
 [project.optional-dependencies]

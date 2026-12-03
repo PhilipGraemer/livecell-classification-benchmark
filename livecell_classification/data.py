@@ -1,32 +1,49 @@
-"""Dataset classes, transforms, and sample-list utilities.
+"""Dataset classes, transforms, and manifest/sample-list utilities.
 
 The HDF5 layout matches the per-class crop files produced by the
-segmentation-crop-checker pipeline::
+verified dataset builder and segmentation-crop-checker pipeline::
 
     images[i]   : vlen uint8  (flattened pixel data)
     shapes[i]   : (H, W, C)   (per-crop shape)
+
+Two explicit preprocessing modes are supported:
+
+- ``legacy_stretch`` (mandatory default for matched benchmark remediation):
+  direct stretch resize to ``(img_size, img_size)`` matching historical runs.
+- ``fixed_scale_pad`` (opt-in for morphology-preserving / PhaseDINO evaluation):
+  common isotropic scaling against a configurable reference canvas size
+  (e.g., training-split-only p99 of ``max(H, W)``), centered on a black canvas,
+  downscaling oversized cells to fit rather than cropping.
 """
 
 from __future__ import annotations
 
 import pickle
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import h5py
-import numpy as np
 from PIL import Image
 from sklearn.model_selection import train_test_split
 from torch.utils.data import Dataset
 from torchvision import transforms
 
-from livecell_classification.config import CELL_TYPES
+from livecell_classification.config import DEFAULT_SUBSET_SEED, PARTITIONS
+from livecell_classification.dataset.manifest import (
+    load_dataset_metadata,
+    load_split_manifest,
+    load_subset_manifest,
+    select_stratified_subset_indices,
+)
 
 Sample = Tuple[str, int, int]  # (hdf5_path, label, index_in_file)
 
+PREPROCESSING_MODES: Tuple[str, ...] = ("legacy_stretch", "fixed_scale_pad")
+
 
 # ──────────────────────────────────────────────────────────────────────
-# Dataset
+# Datasets
 # ──────────────────────────────────────────────────────────────────────
 
 class HDF5CellDataset(Dataset):
@@ -72,12 +89,87 @@ class HDF5CellDataset(Dataset):
         self.close()
 
 
+@dataclass(frozen=True)
+class ManifestSplitData:
+    """Loaded canonical split or subset samples resolved against ``data_root``."""
+
+    samples: List[Sample]
+    sample_ids: List[str]
+    class_ids: List[int]
+    source_images: List[str]
+    split_fingerprint: str
+    dataset_fingerprint: str
+    subset_fingerprint: Optional[str] = None
+
+
+def load_manifest_samples(
+    data_root: str | Path,
+    partition: str,
+    *,
+    data_fraction: float = 1.0,
+    subset_seed: int = DEFAULT_SUBSET_SEED,
+    subset_parquet_path: Optional[str | Path] = None,
+) -> ManifestSplitData:
+    """Load ordered ``Sample`` tuples from canonical Parquet manifests.
+
+    Resolves path-independent ``hdf5_relpath`` values against ``data_root``.
+    """
+    if partition not in PARTITIONS:
+        raise ValueError(f"Unknown partition {partition!r}; expected one of {PARTITIONS}")
+
+    root = Path(data_root)
+    meta = load_dataset_metadata(root)
+    split_fp = meta["split_fingerprints"][partition]
+    ds_fp = meta["dataset_fingerprint"]
+
+    if subset_parquet_path is not None:
+        if partition != "train":
+            raise ValueError("subset_parquet_path is only valid for partition='train'")
+        table = load_subset_manifest(subset_parquet_path)
+        subset_fp = None
+        sub_meta_json = Path(subset_parquet_path).with_suffix(".json")
+        if sub_meta_json.is_file():
+            import json
+            with sub_meta_json.open("r", encoding="utf-8") as f:
+                subset_fp = json.load(f).get("subset_fingerprint")
+    else:
+        table = load_split_manifest(root, partition)
+        subset_fp = None
+        if partition == "train" and data_fraction < 1.0:
+            class_ids_full = table["class_id"].to_pylist()
+            idx = select_stratified_subset_indices(
+                class_ids_full, data_fraction=data_fraction, subset_seed=subset_seed
+            )
+            table = table.take(idx)
+
+    relpaths = table["hdf5_relpath"].to_pylist()
+    h5_indices = table["h5_index"].to_pylist()
+    class_ids = table["class_id"].to_pylist()
+    sample_ids = table["sample_id"].to_pylist()
+    source_images = table["source_image"].to_pylist()
+
+    samples: List[Sample] = [
+        (str(root / rel), int(cid), int(h5i))
+        for rel, cid, h5i in zip(relpaths, class_ids, h5_indices)
+    ]
+
+    return ManifestSplitData(
+        samples=samples,
+        sample_ids=sample_ids,
+        class_ids=class_ids,
+        source_images=source_images,
+        split_fingerprint=split_fp,
+        dataset_fingerprint=ds_fp,
+        subset_fingerprint=subset_fp,
+    )
+
+
 # ──────────────────────────────────────────────────────────────────────
-# Sample-list I/O
+# Legacy sample-list I/O (kept for backward compatibility)
 # ──────────────────────────────────────────────────────────────────────
 
 def load_sample_lists(path: str | Path) -> Dict:
-    """Load sample lists from a pickle."""
+    """Load sample lists from a legacy pickle."""
     with open(str(path), "rb") as f:
         return pickle.load(f)
 
@@ -85,7 +177,7 @@ def load_sample_lists(path: str | Path) -> Dict:
 def make_subset(
     samples: List[Sample],
     fraction: float,
-    seed: int,
+    seed: int = DEFAULT_SUBSET_SEED,
 ) -> List[Sample]:
     """Return a stratified subset of *samples*."""
     if fraction >= 1.0:
@@ -99,23 +191,180 @@ def make_subset(
 
 
 # ──────────────────────────────────────────────────────────────────────
+# Morphology-preserving FixedScalePad transform
+# ──────────────────────────────────────────────────────────────────────
+
+class FixedScalePad:
+    """Isotropic scale-and-pad transform preserving aspect ratio and relative cell size.
+
+    Scales native-resolution crops by ``target_size / ref_canvas_size`` and centers
+    them on a ``(target_size, target_size)`` black RGB canvas. Oversized cells
+    whose ``max(H, W) > ref_canvas_size`` are downscaled isotropically to fit
+    inside the target canvas rather than cropped.
+    """
+
+    def __init__(
+        self,
+        target_size: int = 224,
+        ref_canvas_size: float = 224.0,
+        interpolation: int = Image.BILINEAR,
+    ) -> None:
+        if target_size <= 0:
+            raise ValueError(f"target_size must be positive, got {target_size}")
+        if ref_canvas_size <= 0:
+            raise ValueError(f"ref_canvas_size must be positive, got {ref_canvas_size}")
+        self.target_size = int(target_size)
+        self.ref_canvas_size = float(ref_canvas_size)
+        self.interpolation = interpolation
+        self.base_scale = self.target_size / self.ref_canvas_size
+
+    def __call__(self, img: Image.Image) -> Image.Image:
+        w, h = img.size
+        if w <= 0 or h <= 0:
+            raise ValueError(f"Cannot transform empty image with size {(w, h)}")
+
+        max_side = max(w, h)
+        if max_side > self.ref_canvas_size:
+            eff_scale = self.target_size / float(max_side)
+        else:
+            eff_scale = self.base_scale
+
+        new_w = max(1, min(self.target_size, int(round(w * eff_scale))))
+        new_h = max(1, min(self.target_size, int(round(h * eff_scale))))
+
+        resized = img.resize((new_w, new_h), resample=self.interpolation)
+        canvas = Image.new("RGB", (self.target_size, self.target_size), (0, 0, 0))
+        offset_x = (self.target_size - new_w) // 2
+        offset_y = (self.target_size - new_h) // 2
+        canvas.paste(resized, (offset_x, offset_y))
+        return canvas
+
+    def __repr__(self) -> str:
+        return (
+            f"{self.__class__.__name__}(target_size={self.target_size}, "
+            f"ref_canvas_size={self.ref_canvas_size}, interpolation={self.interpolation})"
+        )
+
+
+def resolve_fixed_scale_pad_metadata(
+    data_root: str | Path,
+    *,
+    target_size: int = 224,
+    ref_canvas_size: Optional[float] = None,
+    partitions: Sequence[str] = PARTITIONS,
+) -> Dict[str, Any]:
+    """Resolve reference scale and record all oversized crop exceptions across splits.
+
+    When ``ref_canvas_size`` is None, uses the training-split-only p99 of
+    ``max(crop_height, crop_width)`` recorded in ``dataset_manifest.json``.
+    """
+    root = Path(data_root)
+    meta = load_dataset_metadata(root)
+
+    if ref_canvas_size is None:
+        ref_val = meta.get("train_crop_size_stats", {}).get("max_side_p99")
+        if ref_val is None or float(ref_val) <= 0:
+            raise ValueError(
+                "train_crop_size_stats.max_side_p99 missing or invalid in dataset_manifest.json"
+            )
+        resolved_ref = float(ref_val)
+        ref_source = "train_split_p99_max_side"
+    else:
+        resolved_ref = float(ref_canvas_size)
+        if resolved_ref <= 0:
+            raise ValueError(f"ref_canvas_size must be positive, got {resolved_ref}")
+        ref_source = "explicit"
+
+    oversized_by_partition: Dict[str, Dict[str, Any]] = {}
+    total_oversized = 0
+    for part in partitions:
+        tbl = load_split_manifest(root, part)
+        sids = tbl["sample_id"].to_pylist()
+        hs = tbl["crop_height"].to_pylist()
+        ws = tbl["crop_width"].to_pylist()
+
+        exceptions = []
+        for sid, h, w in zip(sids, hs, ws):
+            max_side = max(int(h), int(w))
+            if max_side > resolved_ref:
+                exceptions.append({
+                    "sample_id": sid,
+                    "crop_height": int(h),
+                    "crop_width": int(w),
+                    "max_side": max_side,
+                    "effective_scale": float(target_size) / float(max_side),
+                })
+
+        total_oversized += len(exceptions)
+        oversized_by_partition[part] = {
+            "count": len(exceptions),
+            "total": tbl.num_rows,
+            "fraction": (len(exceptions) / tbl.num_rows) if tbl.num_rows > 0 else 0.0,
+            "sample_ids": [e["sample_id"] for e in exceptions],
+            "exceptions": exceptions,
+        }
+
+    return {
+        "preprocessing_mode": "fixed_scale_pad",
+        "target_size": int(target_size),
+        "ref_canvas_size": resolved_ref,
+        "ref_source": ref_source,
+        "common_isotropic_scale": float(target_size) / resolved_ref,
+        "oversized_policy": "downscale_to_fit",
+        "pad_fill_rgb": [0, 0, 0],
+        "dataset_fingerprint": meta["dataset_fingerprint"],
+        "total_oversized_exceptions": total_oversized,
+        "by_partition": oversized_by_partition,
+    }
+
+
+# ──────────────────────────────────────────────────────────────────────
 # Transforms
 # ──────────────────────────────────────────────────────────────────────
+
+def _validate_preprocessing_mode(
+    preprocessing_mode: str,
+    ref_canvas_size: Optional[float],
+) -> None:
+    if preprocessing_mode not in PREPROCESSING_MODES:
+        raise ValueError(
+            f"Unknown preprocessing_mode={preprocessing_mode!r}; "
+            f"expected one of {PREPROCESSING_MODES}"
+        )
+    if preprocessing_mode == "fixed_scale_pad" and (
+        ref_canvas_size is None or ref_canvas_size <= 0
+    ):
+        raise ValueError(
+            "preprocessing_mode='fixed_scale_pad' requires a positive ref_canvas_size"
+        )
+
 
 def make_train_transform(
     img_size: int = 224,
     rot_deg: int = 10,
     teacher_max: bool = False,
+    *,
+    preprocessing_mode: str = "legacy_stretch",
+    ref_canvas_size: Optional[float] = None,
 ) -> transforms.Compose:
-    """Training transform with configurable augmentation.
+    """Training transform with configurable augmentation and preprocessing mode.
 
-    When *teacher_max* is True, adds vertical flip, bicubic resize,
-    and contrast jitter — the augmentation bundle used for teacher
-    training runs.
+    ``preprocessing_mode='legacy_stretch'`` (default) reproduces the exact
+    historical benchmark preprocessing.
     """
+    _validate_preprocessing_mode(preprocessing_mode, ref_canvas_size)
     interp = Image.BICUBIC if teacher_max else Image.BILINEAR
-    ops = [transforms.Resize((img_size, img_size), interpolation=interp)]
-    ops.append(transforms.RandomHorizontalFlip())
+
+    if preprocessing_mode == "legacy_stretch":
+        resize_op = transforms.Resize((img_size, img_size), interpolation=interp)
+    else:
+        resize_op = FixedScalePad(
+            target_size=img_size,
+            ref_canvas_size=float(ref_canvas_size),
+            interpolation=interp,
+        )
+
+    ops = [resize_op, transforms.RandomHorizontalFlip()]
     if teacher_max:
         ops.append(transforms.RandomVerticalFlip())
         ops.append(transforms.ColorJitter(contrast=0.2))
@@ -127,11 +376,28 @@ def make_train_transform(
     return transforms.Compose(ops)
 
 
-def make_eval_transform(img_size: int = 224, teacher_max: bool = False) -> transforms.Compose:
-    """Evaluation transform: resize and normalise only."""
+def make_eval_transform(
+    img_size: int = 224,
+    teacher_max: bool = False,
+    *,
+    preprocessing_mode: str = "legacy_stretch",
+    ref_canvas_size: Optional[float] = None,
+) -> transforms.Compose:
+    """Evaluation transform: resize (or fixed-scale pad) and normalise only."""
+    _validate_preprocessing_mode(preprocessing_mode, ref_canvas_size)
     interp = Image.BICUBIC if teacher_max else Image.BILINEAR
+
+    if preprocessing_mode == "legacy_stretch":
+        resize_op = transforms.Resize((img_size, img_size), interpolation=interp)
+    else:
+        resize_op = FixedScalePad(
+            target_size=img_size,
+            ref_canvas_size=float(ref_canvas_size),
+            interpolation=interp,
+        )
+
     return transforms.Compose([
-        transforms.Resize((img_size, img_size), interpolation=interp),
+        resize_op,
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.5] * 3, std=[0.5] * 3),
     ])
