@@ -1,6 +1,6 @@
 # ARCHIE Handover Guide (`livecell-classification-benchmark`)
 
-Execution handbook for the ARCHIE experimental execution agent running dataset construction, parity checks, benchmark remediation, and PhaseDINO evaluations on `verified-split-v2`.
+Execution handbook for the ARCHIE experimental execution agent running dataset construction, parity checks, benchmark remediation, and PhaseDINO evaluations (`v0.2.0` on `main`).
 
 ---
 
@@ -10,11 +10,11 @@ Execution handbook for the ARCHIE experimental execution agent running dataset c
    ```bash
    pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu121
    ```
-2. Install `livecell-classification-benchmark` (checked out on `verified-split-v2`):
+2. Install `livecell-classification-benchmark` (`v0.2.0` on `main`):
    ```bash
    git clone https://github.com/PhilipGraemer/livecell-classification-benchmark.git
    cd livecell-classification-benchmark
-   git checkout verified-split-v2
+   git checkout v0.2.0
    pip install -e ".[dev]" --no-deps  # or install remaining deps from environments/requirements-core.txt
    pip install timm==1.0.31 numpy==2.5.5 scikit-learn==1.9.1 Pillow==13.0.0 "pycocotools>=2.0.7" h5py==3.16.0 pyarrow==26.0.1 matplotlib tqdm pytest ruff
    # Optional: pip install seaborn>=0.12  (or pip install -e ".[plotting]")

@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0",
   "repository": "livecell-classification-benchmark",
-  "branch": "verified-split-v2",
+  "branch": "main",
+  "release_tag": "v0.2.0",
   "completion_marker_required": "_BUILD_COMPLETE.json",
   "dataset_fingerprint": null,
   "stamp_command": "python scripts/stamp_inventory.py --data-root <DATA_ROOT> --inventory configs/experiment_inventory.json --out-json configs/experiment_inventory.stamped.json",

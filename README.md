@@ -3,8 +3,7 @@
 Controlled single-cell classification benchmark comparing CNN, Vision Transformer, and domain-specific self-supervised architectures (including PhaseDINO) on [LIVECell](https://sartorius-research.github.io/LIVECell/).
 
 > [!IMPORTANT]
-> **Dataset-provenance remediation (`verified-split-v2`):**
-> All historical numerical benchmark results have been removed while the project transitions from unverified splits to verified image-disjoint LIVECell manifests (30 shared train/val source images / 1,710 annotations assigned strictly to validation; deterministic native-resolution HDF5 packing and cryptographic manifests). Do not treat historical numbers as results of the verified protocol.
+> **Repository status:** Version 0.2 introduces a revised dataset construction and provenance pipeline with explicit source-image-disjoint partitioning (assigning all 30 shared train/validation source images / 1,710 annotations exclusively to validation) and deterministic native-resolution HDF5/Parquet manifests. Benchmark results under the verified v0.2 protocol are pending re-evaluation and are intentionally omitted here.
 
 ## Canonical Dataset Specification
 
@@ -32,7 +31,7 @@ Eight cell lines in fixed canonical order:
    ```bash
    git clone https://github.com/PhilipGraemer/livecell-classification-benchmark.git
    cd livecell-classification-benchmark
-   git checkout verified-split-v2
+   git checkout v0.2.0
    pip install -e ".[dev]"
    ```
    See [environments/requirements-core.txt](environments/requirements-core.txt) for exact tested package versions (`Python 3.12.16`, `timm==1.0.31`, `numpy==2.5.5`, `scikit-learn==1.9.1`, `h5py==3.16.0`, `pyarrow==26.0.1`).
