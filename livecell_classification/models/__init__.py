@@ -71,6 +71,7 @@ def create_model_with_info(
     patch_size_override: int = 0,
     pretrained_weights: Optional[str | Path] = None,
     checkpoint_key: Optional[str] = None,
+    checkpoint_branch: Optional[str] = None,
     strict_backbone: bool = True,
     probe_mode: str = "full",
     **kwargs: Any,
@@ -83,9 +84,17 @@ def create_model_with_info(
     }
 
     if name in _CUSTOM_MODELS:
-        if pretrained or pretrained_weights is not None:
+        if pretrained and pretrained_weights is None:
             print(f"[warn] pretrained weights ignored for custom model '{name}'")
         model = _CUSTOM_MODELS[name](num_classes=num_classes)
+        if pretrained_weights is not None:
+            info["checkpoint_load_info"] = load_local_pretrained_weights(
+                model,
+                pretrained_weights,
+                checkpoint_key=checkpoint_key,
+                checkpoint_branch=checkpoint_branch,
+                strict_backbone=strict_backbone,
+            )
         configure_probe_mode(model, probe_mode=probe_mode)
         return model, info
 
@@ -119,6 +128,7 @@ def create_model_with_info(
             model,
             pretrained_weights,
             checkpoint_key=checkpoint_key,
+            checkpoint_branch=checkpoint_branch,
             strict_backbone=strict_backbone,
         )
         info["checkpoint_load_info"] = load_info

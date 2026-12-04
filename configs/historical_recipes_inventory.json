@@ -911,6 +911,89 @@
         "Recover train_b0_baseline.py and its Slurm/experiment_config.json from ARCHIE before running matched EN-B0 reproduction."
       ]
     },
+    "dinov3_vitl16_baseline_template": {
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "protocol_class": "future_phasedino_template",
+      "source_script": "new_m5_template",
+      "verification_status": "future_evaluation_template",
+      "description": "Controlled DINOv3 ViT-L/16 baseline template matched identically to phasedino_dinov3_vitl16_template.",
+      "config": {
+        "model_name": "vit_large_patch16_dinov3.lvd1689m",
+        "pretrained_methods": ["pretrained"],
+        "architectural_modifications": {
+          "global_pool": null,
+          "patch_size_override": 0,
+          "drop_path_rate": 0.0
+        },
+        "preprocessing_mode": "legacy_stretch",
+        "img_size": 224,
+        "interpolation": "bilinear",
+        "augmentation": {
+          "hflip": true,
+          "vflip": false,
+          "rot_deg": 10,
+          "color_jitter_contrast": 0.0,
+          "teacher_max": false
+        },
+        "normalization": {
+          "preset": "imagenet",
+          "mean": [0.485, 0.456, 0.406],
+          "std": [0.229, 0.224, 0.225]
+        },
+        "optimizer": {
+          "name": "AdamW",
+          "lr": 0.0001,
+          "weight_decay": 0.05,
+          "wd_exclusion_policy": "dinov3"
+        },
+        "llrd": {
+          "family": "dinov3",
+          "factor": 0.85,
+          "swin_depths": null
+        },
+        "max_grad_norm": 1.0,
+        "scheduler": {
+          "name": "warmup_cosine",
+          "warmup_epochs": 5,
+          "plateau_factor": null,
+          "plateau_patience": null
+        },
+        "batch_size": 64,
+        "effective_batch_size": 128,
+        "precision": {
+          "amp": true,
+          "prefer_bf16": true,
+          "activation_checkpointing": true
+        },
+        "label_smoothing": 0.0,
+        "ema_decay": 0.0,
+        "ema_save_policy": null,
+        "early_stopping": {
+          "enabled": true,
+          "metric": "val_loss",
+          "patience": 15,
+          "epochs": 100
+        },
+        "checkpoint_selection": {
+          "mode": "dual",
+          "primary_metric": "val_loss"
+        },
+        "seeds": [42, 43, 44],
+        "subset_seed": 123,
+        "data_fractions": [0.01, 0.1, 1.0],
+        "rng_behavior": {
+          "seed_per_fraction": true,
+          "worker_init_seeding": false,
+          "eval_match_teacher_max_interp": true
+        }
+      },
+      "field_provenance": {
+        "template": "future_phasedino_template (baseline DINOv3 ViT-L/16 using timm pretrained weights under identical recipe as phasedino_dinov3_vitl16_template)"
+      },
+      "unresolved_notes": [
+        "Matches phasedino_dinov3_vitl16_template identically except pretrained weights come from Meta/timm DINOv3 instead of --pretrained-weights."
+      ]
+    },
     "phasedino_dinov3_vitl16_template": {
       "recipe_id": "phasedino_dinov3_vitl16_template",
       "protocol_class": "future_phasedino_template",
@@ -978,9 +1061,9 @@
           "mode": "dual",
           "primary_metric": "val_loss"
         },
-        "seeds": [42, 43],
+        "seeds": [42, 43, 44],
         "subset_seed": 123,
-        "data_fractions": [0.1, 1.0],
+        "data_fractions": [0.01, 0.1, 1.0],
         "rng_behavior": {
           "seed_per_fraction": true,
           "worker_init_seeding": false,

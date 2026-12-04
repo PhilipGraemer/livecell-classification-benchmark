@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import numpy as np
 import torch
-import pytest
 
 from livecell_classification.config import CELL_TYPES, NUM_CLASSES
 from livecell_classification.models import create_model, is_custom_model, CustomCNN, ResNet2

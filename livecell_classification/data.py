@@ -35,6 +35,8 @@ from torchvision import transforms
 from livecell_classification.config import DEFAULT_SUBSET_SEED, PARTITIONS
 from livecell_classification.dataset.manifest import (
     assert_dataset_complete,
+    compute_subset_fingerprint,
+    format_fraction_tag,
     load_dataset_metadata,
     load_split_manifest,
     load_subset_manifest,
@@ -132,11 +134,16 @@ def load_manifest_samples(
     split_fp = meta["split_fingerprints"][partition]
     ds_fp = meta["dataset_fingerprint"]
 
+    if subset_parquet_path is None and partition == "train" and data_fraction < 1.0:
+        cand = root / "subsets" / f"train_frac{format_fraction_tag(data_fraction)}_seed{subset_seed}.parquet"
+        if cand.is_file():
+            subset_parquet_path = cand
+
+    subset_fp = None
     if subset_parquet_path is not None:
         if partition != "train":
             raise ValueError("subset_parquet_path is only valid for partition='train'")
         table = load_subset_manifest(subset_parquet_path)
-        subset_fp = None
         sub_meta_json = Path(subset_parquet_path).with_suffix(".json")
         if sub_meta_json.is_file():
             import json
@@ -144,7 +151,6 @@ def load_manifest_samples(
                 subset_fp = json.load(f).get("subset_fingerprint")
     else:
         table = load_split_manifest(root, partition)
-        subset_fp = None
         if partition == "train" and data_fraction < 1.0:
             class_ids_full = table["class_id"].to_pylist()
             idx = select_stratified_subset_indices(
@@ -157,6 +163,14 @@ def load_manifest_samples(
     class_ids = table["class_id"].to_pylist()
     sample_ids = table["sample_id"].to_pylist()
     source_images = table["source_image"].to_pylist()
+
+    if partition == "train" and data_fraction < 1.0 and subset_fp is None:
+        subset_fp = compute_subset_fingerprint(
+            sample_ids,
+            data_fraction=data_fraction,
+            subset_seed=subset_seed,
+            parent_split_fingerprint=split_fp,
+        )
 
     samples: List[Sample] = [
         (str(root / rel), int(cid), int(h5i))

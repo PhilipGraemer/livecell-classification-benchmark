@@ -1,22 +1,41 @@
-"""System specification logging for reproducibility."""
+"""System specification and Git provenance logging for reproducibility."""
 
 from __future__ import annotations
 
 import platform
 import subprocess
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Dict, Optional
 
+import timm
 import torch
 import torchvision
-import timm
 
 
-def _run_cmd(cmd) -> Optional[str]:
+def _run_cmd(cmd, cwd: Optional[Path] = None) -> Optional[str]:
     try:
-        return subprocess.check_output(cmd, stderr=subprocess.STDOUT, text=True).strip()
+        return subprocess.check_output(
+            cmd,
+            cwd=str(cwd) if cwd is not None else None,
+            stderr=subprocess.STDOUT,
+            text=True,
+        ).strip()
     except Exception:
         return None
+
+
+def get_git_provenance(repo_dir: Optional[str | Path] = None) -> Dict[str, Any]:
+    """Capture Git commit hash, branch name, and dirty status cleanly."""
+    root = Path(repo_dir) if repo_dir is not None else Path(__file__).resolve().parent.parent
+    commit = _run_cmd(["git", "rev-parse", "HEAD"], cwd=root)
+    branch = _run_cmd(["git", "branch", "--show-current"], cwd=root)
+    status = _run_cmd(["git", "status", "--porcelain"], cwd=root)
+    return {
+        "git_commit": commit,
+        "git_branch": branch,
+        "git_dirty": bool(status) if status is not None else None,
+    }
 
 
 def log_system_spec(**extra: Any) -> Dict[str, Any]:
@@ -35,6 +54,7 @@ def log_system_spec(**extra: Any) -> Dict[str, Any]:
         "timm": timm.__version__,
         "cuda_version": str(torch.version.cuda),
         "cudnn_version": torch.backends.cudnn.version(),
+        **get_git_provenance(),
     }
 
     if torch.cuda.is_available():

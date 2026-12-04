@@ -31,7 +31,6 @@ from livecell_classification.dataset import (
     DatasetIntegrityError,
     audit_verified_dataset,
     build_verified_dataset,
-    load_dataset_metadata,
     load_split_manifest,
     load_subset_manifest,
 )

@@ -388,6 +388,7 @@ def build_parser() -> argparse.ArgumentParser:
     # Local pretrained / PhaseDINO & probing
     ap.add_argument("--pretrained-weights", type=str, default=None)
     ap.add_argument("--checkpoint-key", type=str, default=None)
+    ap.add_argument("--checkpoint-branch", choices=["teacher", "student"], default=None)
     ap.add_argument("--probe-mode", choices=PROBE_MODES, default="full")
     ap.add_argument("--global-pool", type=str, default=None)
     ap.add_argument("--patch-size-override", type=int, default=0)
@@ -572,6 +573,7 @@ def main(argv: Optional[List[str]] = None) -> None:
                         patch_size_override=args.patch_size_override,
                         pretrained_weights=args.pretrained_weights,
                         checkpoint_key=args.checkpoint_key,
+                        checkpoint_branch=args.checkpoint_branch,
                         probe_mode=args.probe_mode,
                         worker_init_seeding=args.worker_init_seeding,
                         recipe_id=args.recipe,

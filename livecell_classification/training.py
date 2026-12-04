@@ -32,12 +32,17 @@ from livecell_classification.data import (
     make_train_transform,
     resolve_normalization,
 )
-from livecell_classification.dataset.manifest import format_fraction_tag, load_dataset_metadata
+from livecell_classification.dataset.manifest import (
+    format_fraction_tag,
+    load_dataset_metadata,
+    sha256_file,
+)
 from livecell_classification.models import (
     create_model_with_info,
     set_train_mode_for_probe,
 )
 from livecell_classification.optim import EMA, build_param_groups
+from livecell_classification.system import get_git_provenance
 
 
 def _worker_init_fn(worker_id: int) -> None:
@@ -216,6 +221,7 @@ def run_train(
     patch_size_override: int = 0,
     pretrained_weights: Optional[str] = None,
     checkpoint_key: Optional[str] = None,
+    checkpoint_branch: Optional[str] = None,
     probe_mode: str = "full",
     worker_init_seeding: bool = False,
     recipe_id: Optional[str] = None,
@@ -324,6 +330,7 @@ def run_train(
         "patch_size_override": patch_size_override,
         "pretrained_weights": pretrained_weights if pretrained else None,
         "checkpoint_key": checkpoint_key,
+        "checkpoint_branch": checkpoint_branch,
         "probe_mode": probe_mode,
     }
     if drop_path_rate > 0:
@@ -480,6 +487,10 @@ def run_train(
         torch.save(ema.state_dict(), os.path.join(out_dir, "best_model_ema.pth"))
 
     primary_best_epoch = best_epoch_loss if checkpoint_selection == "dual" else best_epoch_acc
+    best_ckpt_path = Path(out_dir) / "best_model.pth"
+    best_ckpt_sha = sha256_file(best_ckpt_path) if best_ckpt_path.is_file() else None
+    load_info = model_info.get("checkpoint_load_info") or {}
+    git_prov = get_git_provenance()
 
     # ── Save metadata ─────────────────────────────────────────────
     meta = {
@@ -493,7 +504,11 @@ def run_train(
         "global_pool": global_pool,
         "patch_size_override": patch_size_override,
         "probe_mode": probe_mode,
+        "checkpoint_branch": checkpoint_branch,
+        "pretrained_weights_sha256": load_info.get("checkpoint_sha256"),
         "pretrained_weights_info": model_info.get("checkpoint_load_info"),
+        "checkpoint_sha256": best_ckpt_sha,
+        **git_prov,
         "preprocessing_mode": preprocessing_mode,
         "ref_canvas_size": resolved_ref_size,
         "norm_preset": norm_preset,
