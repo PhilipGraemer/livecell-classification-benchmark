@@ -1,0 +1,23 @@
+# Reproducibility environment lock for livecell-classification-benchmark (CPU/CUDA core packages).
+# Tested platform reference (macOS arm64 CPU verification):
+#   Python 3.12.16 | torch 2.14.1 | torchvision 0.29.2 | timm 1.0.31
+#
+# IMPORTANT: Install PyTorch and torchvision built for your cluster CUDA toolkit FIRST
+# (e.g., https://download.pytorch.org/whl/cu121 or your HPC module/conda channel),
+# then install the remaining pure/scientific packages:
+#   pip install -r environments/requirements-core.txt --no-deps  # (or editable: pip install -e ".[dev]")
+
+torch==2.14.1
+torchvision==0.29.2
+timm==1.0.31
+numpy==2.5.5
+scikit-learn==1.9.1
+Pillow==13.0.0
+pycocotools>=2.0.7
+h5py==3.16.0
+pyarrow==26.0.1
+matplotlib>=3.5
+tqdm>=4.60
+# Optional plotting extra: seaborn>=0.12 ([plotting])
+pytest>=7.0
+ruff>=0.4

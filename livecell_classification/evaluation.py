@@ -1,15 +1,26 @@
-"""Evaluation metrics: accuracy, macro F1, ECE, teacher agreement."""
+"""Evaluation metrics: accuracy, macro F1, ECE, confusion matrix, and Parquet export."""
 
 from __future__ import annotations
 
+import json
 from contextlib import nullcontext
-from typing import Dict, Optional
+from pathlib import Path
+from typing import Any, Dict, Mapping, Optional, Sequence
 
 import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
-from sklearn.metrics import balanced_accuracy_score, f1_score, recall_score
+from sklearn.metrics import (
+    balanced_accuracy_score,
+    confusion_matrix as sk_confusion_matrix,
+    f1_score,
+    recall_score,
+)
+
+from livecell_classification.config import CELL_TYPES, NUM_CLASSES
 
 
 def compute_ece(probs: np.ndarray, labels: np.ndarray, n_bins: int = 15) -> float:
@@ -42,8 +53,8 @@ def evaluate(
 ) -> Dict[str, object]:
     """Comprehensive evaluation on a data split.
 
-    Returns a dict with accuracy, macro_f1, balanced_accuracy, ECE,
-    teacher agreement, and per-class recall (plus optional raw predictions).
+    Returns accuracy, macro_f1, balanced_accuracy, ECE, per-class recall,
+    confusion_matrix, optional teacher agreement, and optional raw predictions.
     """
     model.eval()
     all_preds, all_labels, all_probs = [], [], []
@@ -70,11 +81,19 @@ def evaluate(
     acc = float((preds == labels_np).mean() * 100)
     macro_f1 = float(f1_score(labels_np, preds, average="macro") * 100)
     bal_acc = float(balanced_accuracy_score(labels_np, preds) * 100)
-    per_class = recall_score(labels_np, preds, average=None, zero_division=0) * 100
+    per_class = recall_score(
+        labels_np,
+        preds,
+        labels=list(range(NUM_CLASSES)),
+        average=None,
+        zero_division=0,
+    ) * 100
+    cm = sk_confusion_matrix(labels_np, preds, labels=list(range(NUM_CLASSES))).tolist()
     ece = compute_ece(probs_np, labels_np) * 100
     agreement = (
         float((preds == teacher_preds).mean() * 100)
-        if teacher_preds is not None else None
+        if teacher_preds is not None
+        else None
     )
 
     out: Dict[str, object] = {
@@ -82,6 +101,7 @@ def evaluate(
         "macro_f1": macro_f1,
         "balanced_accuracy": bal_acc,
         "per_class_recall": per_class,
+        "confusion_matrix": cm,
         "ece": float(ece),
         "agreement_with_teacher": agreement,
     }
@@ -90,3 +110,49 @@ def evaluate(
         out["labels"] = labels_np
         out["probabilities"] = probs_np
     return out
+
+
+def export_predictions_parquet(
+    out_path: str | Path,
+    *,
+    sample_ids: Sequence[str],
+    source_images: Sequence[str],
+    labels: np.ndarray | Sequence[int],
+    predictions: np.ndarray | Sequence[int],
+    probabilities: np.ndarray,
+    metadata: Optional[Mapping[str, Any]] = None,
+) -> Path:
+    """Write per-sample predictions with stable sample and source-image identities."""
+    labels_arr = np.asarray(labels, dtype=np.int64)
+    preds_arr = np.asarray(predictions, dtype=np.int64)
+    probs_arr = np.asarray(probabilities, dtype=np.float32)
+
+    n = len(sample_ids)
+    if not (len(source_images) == n == len(labels_arr) == len(preds_arr) == len(probs_arr)):
+        raise ValueError("All prediction columns must have identical sample count")
+    if probs_arr.ndim != 2 or probs_arr.shape[1] != NUM_CLASSES:
+        raise ValueError(f"Expected probabilities shape (N, {NUM_CLASSES}), got {probs_arr.shape}")
+
+    cols: Dict[str, pa.Array] = {
+        "sample_id": pa.array(list(sample_ids), type=pa.string()),
+        "source_image": pa.array(list(source_images), type=pa.string()),
+        "label": pa.array(labels_arr, type=pa.int64()),
+        "prediction": pa.array(preds_arr, type=pa.int64()),
+    }
+    for c_idx in range(NUM_CLASSES):
+        cols[f"prob_{c_idx}"] = pa.array(probs_arr[:, c_idx], type=pa.float32())
+
+    meta_payload = {
+        "class_names": list(CELL_TYPES),
+        **(dict(metadata) if metadata else {}),
+    }
+    table = pa.table(cols).replace_schema_metadata(
+        {b"livecell_predictions_meta": json.dumps(meta_payload, sort_keys=True, default=str).encode("utf-8")}
+    )
+
+    dest = Path(out_path)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".partial")
+    pq.write_table(table, str(tmp), compression="zstd")
+    tmp.replace(dest)
+    return dest

@@ -6,11 +6,16 @@ from pathlib import Path
 from typing import List, Sequence
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-import seaborn as sns  # noqa: E402
 from sklearn.metrics import confusion_matrix  # noqa: E402
+
+try:
+    import seaborn as sns
+except ImportError:  # pragma: no cover
+    sns = None
 
 
 def plot_training_curves(
@@ -46,15 +51,44 @@ def plot_confusion_matrix(
     save_path: str | Path,
 ) -> None:
     """Save a row-normalised confusion matrix heatmap."""
-    cm = confusion_matrix(y_true, y_pred)
-    cm_pct = cm.astype("float") / cm.sum(axis=1)[:, np.newaxis] * 100
+    labels = list(range(len(class_names)))
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
+    row_sums = np.maximum(cm.sum(axis=1)[:, np.newaxis], 1)
+    cm_pct = cm.astype(float) / row_sums * 100.0
 
     fig, ax = plt.subplots(figsize=(10, 8))
-    sns.heatmap(
-        cm_pct, annot=True, fmt=".1f", cmap="Blues",
-        xticklabels=class_names, yticklabels=class_names,
-        ax=ax, vmin=0, vmax=100,
-    )
+    if sns is not None:
+        sns.heatmap(
+            cm_pct,
+            annot=True,
+            fmt=".1f",
+            cmap="Blues",
+            xticklabels=class_names,
+            yticklabels=class_names,
+            ax=ax,
+            vmin=0,
+            vmax=100,
+        )
+    else:
+        im = ax.imshow(cm_pct, cmap="Blues", vmin=0, vmax=100)
+        fig.colorbar(im, ax=ax)
+        ax.set_xticks(range(len(class_names)))
+        ax.set_xticklabels(class_names, rotation=45, ha="right")
+        ax.set_yticks(range(len(class_names)))
+        ax.set_yticklabels(class_names)
+        for i in range(len(class_names)):
+            for j in range(len(class_names)):
+                val = cm_pct[i, j]
+                ax.text(
+                    j,
+                    i,
+                    f"{val:.1f}",
+                    ha="center",
+                    va="center",
+                    color="white" if val > 50 else "black",
+                    fontsize=8,
+                )
+
     ax.set(xlabel="Predicted", ylabel="True", title="Confusion Matrix (%)")
     plt.tight_layout()
     plt.savefig(str(save_path), dpi=150, bbox_inches="tight")

@@ -1,45 +1,45 @@
 # livecell-classification-benchmark
 
-A controlled benchmark comparing CNN and Vision Transformer architectures for single-cell classification on the [LIVECell](https://sartorius-research.github.io/LIVECell/) dataset.
-
-This repository accompanies the manuscript:
-
-> **Pretraining and the CNN–ViT Ranking for Single-Cell Classification: A Controlled Benchmark on LIVECell**
-> Philip Graemer, Giuseppe Di Caprio
-> *Manuscript in preparation / under review*
+Controlled single-cell classification benchmark comparing CNN, Vision Transformer, and domain-specific self-supervised architectures (including PhaseDINO) on [LIVECell](https://sartorius-research.github.io/LIVECell/).
 
 > [!IMPORTANT]
-> **Dataset-provenance remediation in progress (`verified-split-v2`):**
-> This repository is undergoing a dataset-provenance correction to eliminate source-image overlap between training and validation (30 shared source images / 1,710 annotations reassigned exclusively to validation) and replace ZIP-order/lexicographic index reconstruction with deterministic direct-to-HDF5 packing and cryptographic manifests. Numerical benchmark results from the verified protocol are pending re-evaluation and are intentionally omitted here.
+> **Dataset-provenance remediation (`verified-split-v2`):**
+> All historical numerical benchmark results have been removed while the project transitions from unverified splits to verified image-disjoint LIVECell manifests (30 shared train/val source images / 1,710 annotations assigned strictly to validation; deterministic native-resolution HDF5 packing and cryptographic manifests). Do not treat historical numbers as results of the verified protocol.
 
-## Canonical dataset specification
+## Canonical Dataset Specification
 
-The benchmark comprises 1,662,447 masked RGB single-cell crops across eight LIVECell cell lines in canonical order:
+Eight cell lines in fixed canonical order:
 
 `A172, BT474, BV2, Huh7, MCF7, SHSY5Y, SKOV3, SkBr3`
 
 | Partition | Source images | Cell crops |
 |---|---:|---:|
-| Training | 3,158 | 1,016,866 |
+| Train | 3,158 | 1,016,866 |
 | Validation | 569 | 183,320 |
 | Test | 1,512 | 462,261 |
 
-- Annotations from the 30 source images shared by `livecell_coco_train.json` and `livecell_coco_val.json` are assigned exclusively to **Validation** (validation precedence).
-- Any source-image overlap involving the **Test** partition causes a hard failure.
-- Within each `(partition, class)`, samples are ordered deterministically by lexicographic crop filename (`<CellType>/<source_stem>_ann_<annotation_id>.tif`).
-- Reduced-data training experiments sample strictly from the verified training partition using stratified sampling with `subset_seed=123`.
+- **Validation precedence:** annotations from source images shared between `livecell_coco_train.json` and `livecell_coco_val.json` belong exclusively to Validation.
+- **Test disjointness:** any source-image overlap with Test triggers a hard failure.
+- **Atomic completion marker:** dataset builds finalize with `_BUILD_COMPLETE.json`; interrupted builds are rejected by all downstream consumers.
 
-## Installation
+## Installation & Environment
 
-```bash
-git clone https://github.com/PhilipGraemer/livecell-classification-benchmark.git
-cd livecell-classification-benchmark
-pip install -e ".[dev]"
-```
+1. **Install CUDA-matched PyTorch first** (example for CUDA 12.1 — substitute your cluster module or wheel URL):
+   ```bash
+   pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu121
+   ```
+2. **Install this repository and pinned scientific packages:**
+   ```bash
+   git clone https://github.com/PhilipGraemer/livecell-classification-benchmark.git
+   cd livecell-classification-benchmark
+   git checkout verified-split-v2
+   pip install -e ".[dev]"
+   ```
+   See [environments/requirements-core.txt](environments/requirements-core.txt) for exact tested package versions (`Python 3.12.16`, `timm==1.0.31`, `numpy==2.5.5`, `scikit-learn==1.9.1`, `h5py==3.16.0`, `pyarrow==26.0.1`).
 
-## Step 1: Build and audit the verified dataset
+## Workflow
 
-Construct 24 per-partition-per-class native-resolution HDF5 files (`hdf5/{train,val,test}/{CellType}.h5`), path-independent Parquet manifests, SHA-256 fingerprints, persisted `subset_seed=123` subset manifests, and a `_BUILD_COMPLETE.json` completion marker directly from LIVECell TIFF images and COCO JSON annotations:
+### 1. Build and Audit the Verified Dataset
 
 ```bash
 python scripts/build_dataset.py \
@@ -47,110 +47,132 @@ python scripts/build_dataset.py \
     --train-val-images-dir /path/to/LIVECell/images \
     --test-images-dir /path/to/LIVECell/livecell_test_images \
     --output-dir /path/to/verified_livecell \
+    --subset-fractions 0.01 0.1 \
+    --subset-seed 123 \
+    --write-fixed-scale-pad-meta \
     --progress
-```
 
-Run an independent read-only audit (including optional raw COCO verification and sampled pixel reconstruction from source TIFFs):
-
-```bash
 python scripts/audit_dataset.py \
     --data-root /path/to/verified_livecell \
     --annotations-dir /path/to/LIVECell/annotations \
     --train-val-images-dir /path/to/LIVECell/images \
     --test-images-dir /path/to/LIVECell/livecell_test_images \
     --verify-pixel-reconstruction 256 \
-    --report-out audit_report.json
+    --report-out /path/to/verified_livecell/audit_report.json
 ```
 
-Read-only parity check against historical ARCHIE HDF5 files (`Huh7`, `SKOV3`, and `<CellType>_test.h5`):
+Read-only historical HDF5 parity check (for verified lexicographically matching subsets `Huh7` and `SKOV3`, plus `test`):
 
 ```bash
 python scripts/verify_historical_parity.py \
     --verified-dir /path/to/verified_livecell \
-    --historical-cells-dir /path/to/historical/LIVECell/Cells \
+    --historical-cells-dir /path/to/historical/Cells \
     --classes Huh7 SKOV3 \
     --report-out parity_report.json
 ```
 
-## Preprocessing modes
+Stamp the machine-readable experiment inventory with your built dataset fingerprint:
 
-All three preprocessing modes operate on the same verified native-resolution HDF5 crops without data duplication:
+```bash
+python scripts/stamp_inventory.py \
+    --data-root /path/to/verified_livecell \
+    --inventory configs/experiment_inventory.json \
+    --out-json configs/experiment_inventory.stamped.json
+```
 
-1. `legacy_stretch` (**default**, mandatory for matched benchmark remediation): direct stretch resize to `(img_size, img_size)` reproducing the historical preprocessing.
-2. `fixed_scale_pad` (opt-in for morphology-preserving / PhaseDINO evaluation): isotropic scaling by `target_size / ref_canvas_size` (defaulting to the training-split-only p99 of `max(H, W)`), centered on a black `(0, 0, 0)` canvas, downscaling oversized cells to fit rather than cropping.
-3. `aspect_ratio_pad` (opt-in): isotropically resizes each cell to fit the canvas before centered black padding (preserves per-cell aspect ratio, not relative cell size).
+### 2. Preprocessing Modes
 
-## Step 2: Training and evaluation
+All three modes read from the same native-resolution HDF5 files (`hdf5/{train,val,test}/{CellType}.h5`):
 
-Inspect the machine-readable inventory of recovered historical recipes (`configs/historical_recipes_inventory.json`):
+- `legacy_stretch` (**default**, mandatory for matched historical remediation): direct stretch resize to `(img_size, img_size)`.
+- `fixed_scale_pad` (morphology-preserving): common isotropic scaling (`target_size / ref_canvas_size`, defaulting to train-only p99 of `max(H, W)`), centered on black `(0,0,0)` pixels; oversized cells downscale to fit.
+- `aspect_ratio_pad`: per-cell isotropic resize to fit `(img_size, img_size)` with centered black padding (preserves aspect ratio, not relative cell size).
+
+### 3. Training & Standalone Evaluation
+
+List recovered recipes (`configs/historical_recipes_inventory.json`):
 
 ```bash
 python scripts/train.py --list-recipes
 ```
 
-Run a verified recipe or custom configuration:
+Run training + evaluation (exporting `test_predictions.parquet`):
 
 ```bash
-# Matched historical recipe on verified dataset
 python scripts/train.py \
-    --recipe custom_cnn_historical \
+    --recipe swin_b_historical \
     --phase both \
     --data-root /path/to/verified_livecell \
-    --output-dir output/custom_cnn
+    --output-dir outputs/classification/swin_b \
+    --save-predictions
+```
 
-# Local pretrained / DINOv3 ViT-L/16 PhaseDINO checkpoint (full fine-tune or linear probe)
+Or run standalone evaluation on an existing run directory:
+
+```bash
+python scripts/evaluate.py \
+    --run-dir outputs/classification/swin_b/pretrained/seed_42/data100 \
+    --data-root /path/to/verified_livecell \
+    --save-predictions
+```
+
+### 4. Evaluating PhaseDINO & Baseline DINOv3 Checkpoints (No Code Edits Required)
+
+Use the identically matched recipes `dinov3_vitl16_baseline_template` and `phasedino_dinov3_vitl16_template`:
+
+```bash
+# Baseline DINOv3 ViT-L/16 (full fine-tune)
+python scripts/train.py \
+    --recipe dinov3_vitl16_baseline_template \
+    --phase both --data-root /path/to/verified_livecell \
+    --probe-mode full --preprocessing-mode fixed_scale_pad \
+    --output-dir outputs/phasedino_eval/dinov3_baseline_full --save-predictions
+
+# PhaseDINO ViT-L/16 continuation-pretrained checkpoint (linear probe)
 python scripts/train.py \
     --recipe phasedino_dinov3_vitl16_template \
     --pretrained-weights /path/to/phasedino_vitl16.pth \
-    --probe-mode linear \
-    --preprocessing-mode fixed_scale_pad \
+    --checkpoint-branch teacher \
+    --probe-mode linear --preprocessing-mode fixed_scale_pad \
     --data-root /path/to/verified_livecell \
-    --output-dir output/phasedino_linear
+    --output-dir outputs/phasedino_eval/phasedino_linear --save-predictions
+
+# PhaseDINO ViT-L/16 full fine-tuning across 1%, 10%, 100% fractions
+python scripts/train.py \
+    --recipe phasedino_dinov3_vitl16_template \
+    --pretrained-weights /path/to/phasedino_vitl16.pth \
+    --checkpoint-branch teacher \
+    --probe-mode full --preprocessing-mode fixed_scale_pad \
+    --data-fractions 0.01 0.1 1.0 \
+    --data-root /path/to/verified_livecell \
+    --output-dir outputs/phasedino_eval/phasedino_full --save-predictions
 ```
 
-## Repository structure
+### 5. Results Aggregation & Source-Image-Clustered Paired Bootstrap
 
-```text
-├── configs/
-│   └── historical_recipes_inventory.json  # Recovered ARCHIE recipes + provenance status
-├── livecell_classification/
-│   ├── config.py            # Canonical classes, expected counts, defaults
-│   ├── data.py              # Datasets, manifest loaders, 3 preprocessing modes
-│   ├── dataset/
-│   │   ├── audit.py         # Read-only audit + COCO & pixel reconstruction checks
-│   │   ├── builder.py       # Direct TIFF+COCO -> 24-file atomic HDF5 packer
-│   │   ├── coco_splits.py   # Validation precedence, disjointness, lexicographic sort
-│   │   └── manifest.py      # Parquet manifests, SHA-256 fingerprints, completion marker
-│   ├── evaluation.py        # Accuracy, macro-F1, balanced acc, ECE, teacher agreement
-│   ├── models/
-│   │   ├── __init__.py      # Model factory (timm + custom + local checkpoints)
-│   │   ├── checkpoints.py   # Local/PhaseDINO loader & full/linear probing
-│   │   ├── custom_cnn.py    # Plain convolutional baseline
-│   │   └── resnet2.py       # CNN with residual blocks
-│   ├── optim.py             # Recipe-faithful LLRD parameter groups and EMA
-│   ├── plotting.py          # Training curves, confusion matrices
-│   ├── recipes.py           # Inventory loader & unresolved-recipe guard
-│   ├── system.py            # Hardware/software spec logging
-│   ├── timing.py            # GPU-only and end-to-end benchmarks
-│   ├── training.py          # Training loop with grad accum, AMP, EMA, checkpointing
-│   └── utils.py             # Seeds, CSV export
-├── scripts/
-│   ├── build_dataset.py     # CLI: build verified 24-file dataset & manifests
-│   ├── audit_dataset.py     # CLI: read-only integrity & COCO/pixel audit
-│   ├── verify_historical_parity.py # CLI: read-only parity check vs ARCHIE HDF5s
-│   └── train.py             # CLI: unified training & evaluation runner
-└── tests/
-    ├── test_package.py
-    ├── test_dataset_m1.py
-    └── test_m2_runners_and_audit.py
+```bash
+python scripts/collect_results.py \
+    --results-dirs outputs/classification \
+    --inventory configs/experiment_inventory.stamped.json \
+    --out-dir outputs/collected
+
+python scripts/compare_models.py \
+    --preds-a outputs/phasedino_eval/dinov3_baseline_full/pretrained/seed_42/data100/test_predictions.parquet \
+    --preds-b outputs/phasedino_eval/phasedino_full/pretrained/seed_42/data100/test_predictions.parquet \
+    --name-a dinov3_vitl16 --name-b phasedino_vitl16 \
+    --out-json outputs/comparisons/phasedino_vs_dinov3.json
 ```
+
+## Slurm Templates
+
+Configurable Slurm templates without cluster-specific hardcoding reside under `slurm/`:
+
+- `slurm/01_build_and_audit_dataset.slurm`
+- `slurm/02_train_classification.slurm`
+- `slurm/03_evaluate_classification.slurm`
 
 ## Tests
 
 ```bash
 pytest -v
 ```
-
-## License
-
-MIT

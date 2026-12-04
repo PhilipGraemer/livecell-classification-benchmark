@@ -21,13 +21,13 @@ dependencies = [
     "Pillow>=9.0",
     "scikit-learn>=1.0",
     "matplotlib>=3.5",
-    "seaborn>=0.12",
     "pyarrow>=12.0",
     "pycocotools>=2.0",
     "tqdm>=4.60",
 ]
 
 [project.optional-dependencies]
+plotting = ["seaborn>=0.12"]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",

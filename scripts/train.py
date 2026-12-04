@@ -36,11 +36,11 @@ from livecell_classification.data import (
     make_eval_transform,
     resolve_normalization,
 )
-from livecell_classification.dataset.manifest import load_dataset_metadata
-from livecell_classification.evaluation import evaluate
+from livecell_classification.dataset.manifest import load_dataset_metadata, sha256_file
+from livecell_classification.evaluation import evaluate, export_predictions_parquet
 from livecell_classification.models import PROBE_MODES, create_model
 from livecell_classification.recipes import get_recipe, list_recipes
-from livecell_classification.system import log_system_spec
+from livecell_classification.system import get_git_provenance, log_system_spec
 from livecell_classification.timing import benchmark_e2e_eval, benchmark_gpu_forward
 from livecell_classification.training import run_train
 from livecell_classification.utils import save_results_csv, set_seeds
@@ -116,6 +116,7 @@ def run_eval(
     norm_std: Optional[Sequence[float]] = None,
     global_pool: Optional[str] = None,
     patch_size_override: Optional[int] = None,
+    save_predictions: bool = False,
 ) -> dict | None:
     """Load checkpoint, evaluate on test split, time, and save results JSON."""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -171,12 +172,14 @@ def run_eval(
     total_params = sum(p.numel() for p in model.parameters())
 
     test_sample_ids: Optional[List[str]] = None
+    test_source_images: Optional[List[str]] = None
     test_split_fp: Optional[str] = None
     dataset_fp: Optional[str] = None
     if data_root is not None:
         test_data = load_manifest_samples(data_root, "test")
         test_samples = test_data.samples
         test_sample_ids = test_data.sample_ids
+        test_source_images = test_data.source_images
         test_split_fp = test_data.split_fingerprint
         dataset_fp = test_data.dataset_fingerprint
     elif cache_dir is not None:
@@ -218,7 +221,15 @@ def run_eval(
 
     if torch.cuda.is_available():
         torch.cuda.reset_peak_memory_stats(device)
-    metrics = evaluate(model, test_loader, device, amp_enabled, amp_dtype, teacher_preds)
+    metrics = evaluate(
+        model,
+        test_loader,
+        device,
+        amp_enabled,
+        amp_dtype,
+        teacher_preds,
+        return_predictions=bool(save_predictions),
+    )
     max_mem = (
         torch.cuda.max_memory_allocated(device) / (1024**2)
         if torch.cuda.is_available()
@@ -266,6 +277,30 @@ def run_eval(
         )
         test_ds_t.close()
 
+    ckpt_sha = sha256_file(weights_path)
+    ckpt_stem = checkpoint_name.replace("best_model", "").replace(".pth", "").strip("_")
+    preds_path_str: Optional[str] = None
+    if save_predictions and test_sample_ids is not None and test_source_images is not None:
+        pred_fname = (
+            f"test_predictions_{ckpt_stem}.parquet" if ckpt_stem else "test_predictions.parquet"
+        )
+        preds_out = export_predictions_parquet(
+            Path(out_dir) / pred_fname,
+            sample_ids=test_sample_ids,
+            source_images=test_source_images,
+            labels=metrics["labels"],
+            predictions=metrics["predictions"],
+            probabilities=metrics["probabilities"],
+            metadata={
+                "model": model_name,
+                "checkpoint": checkpoint_name,
+                "checkpoint_sha256": ckpt_sha,
+                "dataset_fingerprint": dataset_fp,
+                "split_fingerprint": test_split_fp,
+            },
+        )
+        preds_path_str = str(preds_out)
+
     result = {
         **train_meta,
         "test_accuracy": metrics["accuracy"],
@@ -280,14 +315,17 @@ def run_eval(
         "total_parameters": total_params,
         "max_gpu_memory_mb": max_mem,
         "per_class_recall": metrics["per_class_recall"].tolist(),
+        "confusion_matrix": metrics["confusion_matrix"],
         "checkpoint": checkpoint_name,
+        "checkpoint_sha256": ckpt_sha,
         "eval_preprocessing_mode": eff_preproc,
         "eval_ref_canvas_size": eff_ref_size,
         "eval_dataset_fingerprint": dataset_fp,
         "eval_split_fingerprint": test_split_fp,
+        "predictions_parquet": preds_path_str,
+        **get_git_provenance(),
     }
 
-    ckpt_stem = checkpoint_name.replace("best_model", "").replace(".pth", "").strip("_")
     fname = f"eval_results_{ckpt_stem}.json" if ckpt_stem else "eval_results.json"
     with open(os.path.join(out_dir, fname), "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, default=str)
@@ -371,6 +409,7 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--output-dir", default=None)
     ap.add_argument("--checkpoint", default="best_model.pth", help="Checkpoint filename for eval phase.")
     ap.add_argument("--teacher-logits-test", default=None, help="Optional teacher test logits HDF5.")
+    ap.add_argument("--save-predictions", action="store_true", help="Export per-sample test predictions Parquet.")
 
     # Experiment grid
     ap.add_argument("--methods", nargs="+", default=["pretrained", "scratch"])
@@ -611,6 +650,8 @@ def main(argv: Optional[List[str]] = None) -> None:
                         cmd.extend(["--cache-dir", args.cache_dir])
                     if args.teacher_logits_test:
                         cmd.extend(["--teacher-logits-test", args.teacher_logits_test])
+                    if args.save_predictions:
+                        cmd.append("--save-predictions")
                     ret = subprocess.run(cmd, check=False)
                     if ret.returncode != 0:
                         print(f"[Both] WARNING: eval exited with code {ret.returncode}")
@@ -642,6 +683,7 @@ def main(argv: Optional[List[str]] = None) -> None:
                         norm_std=args.norm_std,
                         global_pool=args.global_pool if _flag_passed(raw_argv, "--global-pool") else None,
                         patch_size_override=args.patch_size_override if _flag_passed(raw_argv, "--patch-size-override") else None,
+                        save_predictions=bool(args.save_predictions),
                     )
                     if res:
                         all_results.append(res)

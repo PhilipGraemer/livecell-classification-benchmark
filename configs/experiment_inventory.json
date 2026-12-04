@@ -1,0 +1,1953 @@
+{
+  "schema_version": "1.0",
+  "repository": "livecell-classification-benchmark",
+  "branch": "verified-split-v2",
+  "completion_marker_required": "_BUILD_COMPLETE.json",
+  "dataset_fingerprint": null,
+  "stamp_command": "python scripts/stamp_inventory.py --data-root <DATA_ROOT> --inventory configs/experiment_inventory.json --out-json configs/experiment_inventory.stamped.json",
+  "summary_counts": {
+    "total_entries": 76,
+    "historical_ready_or_verify": 56,
+    "blocked_unresolved": 2,
+    "optional_phasedino_templates": 18
+  },
+  "runs": [
+    {
+      "run_id": "custom_cnn_historical__scratch__seed42__data10",
+      "recipe_id": "custom_cnn_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded",
+      "model": "custom_cnn",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data10/best_model.pth",
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data10/train_meta.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data10/eval_results.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "custom_cnn_historical__scratch__seed42__data100",
+      "recipe_id": "custom_cnn_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded",
+      "model": "custom_cnn",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data100/best_model.pth",
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data100/train_meta.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data100/eval_results.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "custom_cnn_historical__scratch__seed43__data10",
+      "recipe_id": "custom_cnn_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded",
+      "model": "custom_cnn",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data10/best_model.pth",
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data10/train_meta.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data10/eval_results.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "custom_cnn_historical__scratch__seed43__data100",
+      "recipe_id": "custom_cnn_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded",
+      "model": "custom_cnn",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data100/best_model.pth",
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data100/train_meta.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data100/eval_results.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "custom_cnn_historical__scratch__seed44__data10",
+      "recipe_id": "custom_cnn_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded",
+      "model": "custom_cnn",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data10/best_model.pth",
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data10/train_meta.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data10/eval_results.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "custom_cnn_historical__scratch__seed44__data100",
+      "recipe_id": "custom_cnn_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded",
+      "model": "custom_cnn",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data100/best_model.pth",
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data100/train_meta.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data100/eval_results.json",
+        "outputs/classification/custom_cnn_historical/scratch/seed_44/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__pretrained__seed42__data10",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/enb5_historical/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/enb5_historical/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/enb5_historical/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__pretrained__seed42__data100",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/enb5_historical/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/enb5_historical/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/enb5_historical/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__pretrained__seed43__data10",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/enb5_historical/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/enb5_historical/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/enb5_historical/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__pretrained__seed43__data100",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/enb5_historical/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/enb5_historical/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/enb5_historical/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__scratch__seed42__data10",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/scratch/seed_42/data10/best_model.pth",
+        "outputs/classification/enb5_historical/scratch/seed_42/data10/train_meta.json",
+        "outputs/classification/enb5_historical/scratch/seed_42/data10/eval_results.json",
+        "outputs/classification/enb5_historical/scratch/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__scratch__seed42__data100",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/scratch/seed_42/data100/best_model.pth",
+        "outputs/classification/enb5_historical/scratch/seed_42/data100/train_meta.json",
+        "outputs/classification/enb5_historical/scratch/seed_42/data100/eval_results.json",
+        "outputs/classification/enb5_historical/scratch/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__scratch__seed43__data10",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/scratch/seed_43/data10/best_model.pth",
+        "outputs/classification/enb5_historical/scratch/seed_43/data10/train_meta.json",
+        "outputs/classification/enb5_historical/scratch/seed_43/data10/eval_results.json",
+        "outputs/classification/enb5_historical/scratch/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "enb5_historical__scratch__seed43__data100",
+      "recipe_id": "enb5_historical",
+      "status": "ready",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "confirmed_hardcoded_with_cli_grid",
+      "model": "efficientnet_b5",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/enb5_historical/scratch/seed_43/data100/best_model.pth",
+        "outputs/classification/enb5_historical/scratch/seed_43/data100/train_meta.json",
+        "outputs/classification/enb5_historical/scratch/seed_43/data100/eval_results.json",
+        "outputs/classification/enb5_historical/scratch/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "swin_b_historical__pretrained__seed42__data10",
+      "recipe_id": "swin_b_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "swin_base_patch4_window7_224.ms_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "swin_b_historical__pretrained__seed42__data100",
+      "recipe_id": "swin_b_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "swin_base_patch4_window7_224.ms_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "swin_b_historical__pretrained__seed43__data10",
+      "recipe_id": "swin_b_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "swin_base_patch4_window7_224.ms_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "swin_b_historical__pretrained__seed43__data100",
+      "recipe_id": "swin_b_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "swin_base_patch4_window7_224.ms_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/swin_b_historical/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__pretrained__seed42__data10",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__pretrained__seed42__data100",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__pretrained__seed43__data10",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__pretrained__seed43__data100",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/vit_b16_historical/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__scratch__seed42__data10",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data10/best_model.pth",
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data10/train_meta.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data10/eval_results.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__scratch__seed42__data100",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data100/best_model.pth",
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data100/train_meta.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data100/eval_results.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__scratch__seed43__data10",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data10/best_model.pth",
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data10/train_meta.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data10/eval_results.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "vit_b16_historical__scratch__seed43__data100",
+      "recipe_id": "vit_b16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_224",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data100/best_model.pth",
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data100/train_meta.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data100/eval_results.json",
+        "outputs/classification/vit_b16_historical/scratch/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitb16_historical__pretrained__seed42__data10",
+      "recipe_id": "dinov3_vitb16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitb16_historical__pretrained__seed42__data100",
+      "recipe_id": "dinov3_vitb16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/dinov3_vitb16_historical/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitb16_historical__scratch__seed42__data10",
+      "recipe_id": "dinov3_vitb16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_dinov3.lvd1689m",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data10/best_model.pth",
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data10/train_meta.json",
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data10/eval_results.json",
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitb16_historical__scratch__seed42__data100",
+      "recipe_id": "dinov3_vitb16_historical",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_dinov3.lvd1689m",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data100/best_model.pth",
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data100/train_meta.json",
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data100/eval_results.json",
+        "outputs/classification/dinov3_vitb16_historical/scratch/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__pretrained__seed42__data10",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__pretrained__seed42__data100",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__pretrained__seed43__data10",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__pretrained__seed43__data100",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__scratch__seed42__data10",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data10/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data10/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data10/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__scratch__seed42__data100",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data100/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data100/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data100/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__scratch__seed43__data10",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data10/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data10/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data10/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_eva02_default__scratch__seed43__data100",
+      "recipe_id": "nigoki_eva02_default",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data100/best_model.pth",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data100/train_meta.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data100/eval_results.json",
+        "outputs/classification/nigoki_eva02_default/scratch/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__pretrained__seed42__data10",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__pretrained__seed42__data100",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__pretrained__seed43__data10",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__pretrained__seed43__data100",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__scratch__seed42__data10",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data10/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data10/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data10/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__scratch__seed42__data100",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data100/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data100/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data100/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__scratch__seed43__data10",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data10/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data10/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data10/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_vits8_dino_template__scratch__seed43__data100",
+      "recipe_id": "nigoki_vits8_dino_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_small_patch8_224.dino",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data100/best_model.pth",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data100/train_meta.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data100/eval_results.json",
+        "outputs/classification/nigoki_vits8_dino_template/scratch/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__pretrained__seed42__data10",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__pretrained__seed42__data100",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__pretrained__seed43__data10",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__pretrained__seed43__data100",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__scratch__seed42__data10",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data10/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data10/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data10/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__scratch__seed42__data100",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data100/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data100/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data100/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__scratch__seed43__data10",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data10/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data10/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data10/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigoki_enb5_teacher_template__scratch__seed43__data100",
+      "recipe_id": "nigoki_enb5_teacher_template",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "tf_efficientnet_b5.ns_jft_in1k",
+      "method": "scratch",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data100/best_model.pth",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data100/train_meta.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data100/eval_results.json",
+        "outputs/classification/nigoki_enb5_teacher_template/scratch/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigiri_dinov3_eupe_probe__pretrained__seed42__data100",
+      "recipe_id": "nigiri_dinov3_eupe_probe",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "vit_base_patch16_dinov3_qkvb.eupe_lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigiri_dinov3_eupe_probe/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/nigiri_dinov3_eupe_probe/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/nigiri_dinov3_eupe_probe/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/nigiri_dinov3_eupe_probe/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "nigiri_eva02_patch_probe__pretrained__seed42__data100",
+      "recipe_id": "nigiri_eva02_patch_probe",
+      "status": "ready_verify_slurm_overrides",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "script_defaults_verify_slurm_overrides",
+      "model": "eva02_base_patch14_224.mim_in22k",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/nigiri_eva02_patch_probe/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/nigiri_eva02_patch_probe/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/nigiri_eva02_patch_probe/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/nigiri_eva02_patch_probe/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "resnet2_baseline_unresolved__blocked",
+      "recipe_id": "resnet2_baseline_unresolved",
+      "status": "blocked_unresolved",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "unresolved_script_not_staged",
+      "model": "resnet2",
+      "method": null,
+      "probe_mode": "full",
+      "seed": null,
+      "data_fraction": null,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "recover_original_archie_script"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [],
+      "notes": [
+        "Recover train_resnet2_baseline.py and its Slurm/experiment_config.json from ARCHIE before running matched ResNet2 reproduction."
+      ]
+    },
+    {
+      "run_id": "enb0_baseline_unresolved__blocked",
+      "recipe_id": "enb0_baseline_unresolved",
+      "status": "blocked_unresolved",
+      "protocol_class": "historical_reproduction",
+      "verification_status": "unresolved_script_not_staged",
+      "model": null,
+      "method": null,
+      "probe_mode": "full",
+      "seed": null,
+      "data_fraction": null,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "recover_original_archie_script"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [],
+      "notes": [
+        "Recover train_b0_baseline.py and its Slurm/experiment_config.json from ARCHIE before running matched EN-B0 reproduction."
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed42__data1",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.01,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac1_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data1/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data1/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data1/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data1/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed42__data10",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed42__data100",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed43__data1",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.01,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac1_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data1/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data1/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data1/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data1/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed43__data10",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed43__data100",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed44__data1",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 0.01,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac1_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data1/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data1/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data1/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data1/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed44__data10",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data10/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data10/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data10/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "dinov3_vitl16_baseline_template__pretrained__seed44__data100",
+      "recipe_id": "dinov3_vitl16_baseline_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data100/best_model.pth",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data100/train_meta.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data100/eval_results.json",
+        "outputs/classification/dinov3_vitl16_baseline_template/pretrained/seed_44/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed42__data1",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.01,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac1_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data1/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data1/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data1/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data1/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed42__data10",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data10/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data10/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data10/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed42__data100",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 42,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data100/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data100/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data100/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_42/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed43__data1",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.01,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac1_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data1/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data1/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data1/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data1/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed43__data10",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data10/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data10/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data10/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed43__data100",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 43,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data100/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data100/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data100/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_43/data100/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed44__data1",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 0.01,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac1_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data1/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data1/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data1/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data1/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed44__data10",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 0.1,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2",
+        "subset_train_frac10_seed123"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data10/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data10/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data10/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data10/test_predictions.parquet"
+      ]
+    },
+    {
+      "run_id": "phasedino_dinov3_vitl16_template__pretrained__seed44__data100",
+      "recipe_id": "phasedino_dinov3_vitl16_template",
+      "status": "optional_template",
+      "protocol_class": "future_phasedino_template",
+      "verification_status": "future_evaluation_template",
+      "model": "vit_large_patch16_dinov3.lvd1689m",
+      "method": "pretrained",
+      "probe_mode": "full",
+      "seed": 44,
+      "data_fraction": 1.0,
+      "subset_seed": 123,
+      "preprocessing_mode": "legacy_stretch",
+      "dependencies": [
+        "dataset_verified_v2"
+      ],
+      "dataset_fingerprint": null,
+      "subset_fingerprint": null,
+      "expected_outputs": [
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data100/best_model.pth",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data100/train_meta.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data100/eval_results.json",
+        "outputs/classification/phasedino_dinov3_vitl16_template/pretrained/seed_44/data100/test_predictions.parquet"
+      ]
+    }
+  ]
+}

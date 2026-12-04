@@ -162,6 +162,7 @@ def _strip_wrapper_prefixes(state_dict: Mapping[str, torch.Tensor]) -> Dict[str,
 def _select_flat_branch_and_strip_backbone(
     state_dict: Mapping[str, torch.Tensor],
     *,
+    model_sd: Mapping[str, torch.Tensor],
     checkpoint_branch: Optional[str],
     initial_branch: Optional[str],
 ) -> Tuple[Dict[str, torch.Tensor], Optional[str]]:
@@ -193,13 +194,16 @@ def _select_flat_branch_and_strip_backbone(
             "nested nor prefixed 'teacher'/'student' weights."
         )
 
+    active_prefixes = tuple(
+        p for p in _BACKBONE_PREFIXES if not any(mk.startswith(p) for mk in model_sd)
+    )
     out: Dict[str, torch.Tensor] = {}
     for k, v in stripped.items():
         new_k = k
         changed = True
         while changed:
             changed = False
-            for prefix in _BACKBONE_PREFIXES:
+            for prefix in active_prefixes:
                 if new_k.startswith(prefix):
                     new_k = new_k[len(prefix) :]
                     changed = True
@@ -406,13 +410,13 @@ def load_local_pretrained_weights(
         checkpoint_key=checkpoint_key,
         checkpoint_branch=checkpoint_branch,
     )
+    model_sd = model.state_dict()
     cleaned, selected_branch = _select_flat_branch_and_strip_backbone(
         tensor_dict,
+        model_sd=model_sd,
         checkpoint_branch=checkpoint_branch,
         initial_branch=initial_branch,
     )
-
-    model_sd = model.state_dict()
     head_attr = _classifier_attr_name(model)
 
     # Partition explicit SSL heads & DINOv3 pretraining buffers before remapping.
