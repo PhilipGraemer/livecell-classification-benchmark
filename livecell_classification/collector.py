@@ -8,13 +8,18 @@ and explicitly fails on duplicate ``(config_group, run_seed)`` runs.
 
 from __future__ import annotations
 
-import csv
+import hashlib
 import json
 import statistics as stats
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 from livecell_classification.config import CELL_TYPES
+from livecell_classification.run_io import (
+    RUN_LOCK_FILENAME,
+    atomic_write_csv,
+    atomic_write_json,
+)
 
 
 class DuplicateRunError(ValueError):
@@ -33,14 +38,46 @@ def _first_non_none(*vals: Any) -> Any:
     return None
 
 
+def _teacher_identity(eval_data: Mapping[str, Any], train_meta: Mapping[str, Any]) -> Optional[str]:
+    logits_meta = _first_non_none(eval_data.get("train_logits_meta"), train_meta.get("train_logits_meta"))
+    if not isinstance(logits_meta, Mapping):
+        return None
+    members = logits_meta.get("member_caches")
+    if not isinstance(members, list) or not members:
+        return None
+    canon = sorted(
+        (
+            {
+                "teacher_name": m.get("teacher_name"),
+                "teacher_model": m.get("teacher_model"),
+                "teacher_checkpoint_sha256": m.get("teacher_checkpoint_sha256"),
+            }
+            for m in members
+            if isinstance(m, Mapping)
+        ),
+        key=lambda m: (
+            str(m.get("teacher_model") or ""),
+            str(m.get("teacher_checkpoint_sha256") or ""),
+            str(m.get("teacher_name") or ""),
+        ),
+    )
+    return hashlib.sha256(json.dumps(canon, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()[:16]
+
+
 def _run_group_key(rec: Mapping[str, Any]) -> Tuple[Any, ...]:
     return (
         rec["task_type"],
         rec["recipe_id"],
         rec["model"],
         rec["teacher_name"],
+        rec["teacher_identity"],
         rec["method"],
         rec["probe_mode"],
+        rec["img_size"],
+        rec["patch_size_override"],
+        rec["global_pool"],
+        rec["llrd_factor"],
+        rec["pretrained_weights_sha256"],
         rec["preprocessing_mode"],
         rec["data_fraction"],
         rec["subset_seed"],
@@ -62,20 +99,34 @@ def _normalize_run_record(run_dir: Path, eval_path: Path, eval_data: Dict[str, A
         train_meta.get("student"),
         train_meta.get("model"),
     )
-    teacher_name = _first_non_none(eval_data.get("teacher_name"), eval_data.get("teacher"))
+    teacher_name = _first_non_none(eval_data.get("teacher_name"), eval_data.get("teacher"), train_meta.get("teacher_name"))
     run_seed = int(_first_non_none(eval_data.get("run_seed"), eval_data.get("student_seed"), train_meta.get("run_seed"), -1))
     data_frac = float(_first_non_none(eval_data.get("data_fraction"), train_meta.get("data_fraction"), 1.0))
     subset_seed = int(_first_non_none(eval_data.get("subset_seed"), train_meta.get("subset_seed"), 123))
+    img_size = int(_first_non_none(eval_data.get("img_size"), train_meta.get("img_size"), 224))
+    patch_size_override = int(_first_non_none(eval_data.get("patch_size_override"), train_meta.get("patch_size_override"), 0))
+    global_pool = _first_non_none(eval_data.get("global_pool"), train_meta.get("global_pool"))
+    raw_llrd = _first_non_none(eval_data.get("llrd_factor"), train_meta.get("llrd_factor"))
+    llrd_factor = float(raw_llrd) if raw_llrd is not None else None
 
     return {
         "task_type": task_type,
         "run_dir": str(run_dir),
+        "run_id": _first_non_none(eval_data.get("run_id"), train_meta.get("run_id")),
+        "config_fingerprint": _first_non_none(
+            eval_data.get("config_fingerprint"), train_meta.get("config_fingerprint")
+        ),
         "eval_file": eval_path.name,
         "recipe_id": _first_non_none(eval_data.get("recipe_id"), train_meta.get("recipe_id")),
         "model": model,
         "teacher_name": teacher_name,
+        "teacher_identity": _teacher_identity(eval_data, train_meta),
         "method": method,
         "probe_mode": _first_non_none(eval_data.get("probe_mode"), train_meta.get("probe_mode"), "full"),
+        "img_size": img_size,
+        "patch_size_override": patch_size_override,
+        "global_pool": global_pool,
+        "llrd_factor": llrd_factor,
         "preprocessing_mode": _first_non_none(
             eval_data.get("eval_preprocessing_mode"),
             eval_data.get("preprocessing_mode"),
@@ -137,6 +188,12 @@ def _inventory_match_for_record(entry: Mapping[str, Any], rec: Mapping[str, Any]
             return False
     if entry.get("method") is not None and rec.get("method") != entry["method"]:
         return False
+    if entry.get("patch_size_override") is not None:
+        if int(entry["patch_size_override"]) != int(rec.get("patch_size_override") or 0):
+            return False
+    if entry.get("llrd_factor") is not None:
+        if rec.get("llrd_factor") is None or abs(float(entry["llrd_factor"]) - float(rec["llrd_factor"])) > 1e-9:
+            return False
     entry_seed = entry.get("seed") if entry.get("seed") is not None else entry.get("student_seed")
     if entry_seed is not None and int(entry_seed) != int(rec["run_seed"]):
         return False
@@ -173,12 +230,18 @@ def collect_results(
             candidate_dirs.add(p.parent.resolve())
         for p in root_p.rglob(eval_filename):
             candidate_dirs.add(p.parent.resolve())
+        for p in root_p.rglob(RUN_LOCK_FILENAME):
+            candidate_dirs.add(p.parent.resolve())
 
     completed_runs: List[Dict[str, Any]] = []
     incomplete_runs: List[Dict[str, Any]] = []
     seen_keys: Dict[Tuple[Tuple[Any, ...], int], str] = {}
 
     for run_dir in sorted(candidate_dirs):
+        if (run_dir / RUN_LOCK_FILENAME).exists():
+            incomplete_runs.append({"run_dir": str(run_dir), "reason": "active_run_lock"})
+            continue
+
         eval_path = run_dir / eval_filename
         train_meta_path = run_dir / "train_meta.json"
         if not eval_path.is_file():
@@ -230,8 +293,13 @@ def collect_results(
             "recipe_id": first["recipe_id"],
             "model": first["model"],
             "teacher_name": first["teacher_name"],
+            "teacher_identity": first["teacher_identity"],
             "method": first["method"],
             "probe_mode": first["probe_mode"],
+            "img_size": first["img_size"],
+            "patch_size_override": first["patch_size_override"],
+            "global_pool": first["global_pool"],
+            "llrd_factor": first["llrd_factor"],
             "preprocessing_mode": first["preprocessing_mode"],
             "data_fraction": first["data_fraction"],
             "subset_seed": first["subset_seed"],
@@ -288,37 +356,37 @@ def collect_results(
 
 
 def write_collection_outputs(summary: Dict[str, Any], out_dir: str | Path) -> Dict[str, Path]:
-    """Write JSON summary, per-run CSV, and aggregated CSV."""
+    """Atomically write JSON summary, per-run CSV, and aggregated CSV."""
     dest = Path(out_dir)
     dest.mkdir(parents=True, exist_ok=True)
 
-    json_path = dest / "collected_summary.json"
-    with json_path.open("w", encoding="utf-8") as f:
-        json.dump(summary, f, indent=2, default=str)
+    json_path = atomic_write_json(dest / "collected_summary.json", summary)
 
     per_run_csv = dest / "per_run_results.csv"
     per_run_cols = [
-        "task_type", "recipe_id", "model", "teacher_name", "method", "probe_mode",
+        "task_type", "recipe_id", "model", "teacher_name", "teacher_identity",
+        "method", "probe_mode", "img_size", "patch_size_override", "global_pool", "llrd_factor",
         "preprocessing_mode", "data_fraction", "subset_seed", "run_seed",
         "temperature", "alpha", "test_accuracy", "macro_f1", "balanced_accuracy",
         "ece", "agreement_with_teacher", "training_time_min", "inference_ms_per_image",
         "total_parameters", "max_gpu_memory_mb", "dataset_fingerprint",
-        "subset_fingerprint", "checkpoint_sha256", "pretrained_weights_sha256", "git_commit", "run_dir",
+        "subset_fingerprint", "checkpoint_sha256", "pretrained_weights_sha256",
+        "git_commit", "run_id", "config_fingerprint", "run_dir",
     ] + [f"recall_{ct}" for ct in CELL_TYPES]
-    with per_run_csv.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=per_run_cols)
-        w.writeheader()
-        for r in summary["completed_runs"]:
-            row = {k: r.get(k) for k in per_run_cols}
-            recalls = r.get("per_class_recall") or [None] * len(CELL_TYPES)
-            for idx, ct in enumerate(CELL_TYPES):
-                if idx < len(recalls):
-                    row[f"recall_{ct}"] = recalls[idx]
-            w.writerow(row)
+    per_run_rows = []
+    for r in summary["completed_runs"]:
+        row = {k: r.get(k) for k in per_run_cols}
+        recalls = r.get("per_class_recall") or [None] * len(CELL_TYPES)
+        for idx, ct in enumerate(CELL_TYPES):
+            if idx < len(recalls):
+                row[f"recall_{ct}"] = recalls[idx]
+        per_run_rows.append(row)
+    atomic_write_csv(per_run_csv, per_run_cols, per_run_rows)
 
     agg_csv = dest / "aggregated_results.csv"
     agg_cols = [
-        "task_type", "recipe_id", "model", "teacher_name", "method", "probe_mode",
+        "task_type", "recipe_id", "model", "teacher_name", "teacher_identity",
+        "method", "probe_mode", "img_size", "patch_size_override", "global_pool", "llrd_factor",
         "preprocessing_mode", "data_fraction", "subset_seed", "temperature", "alpha",
         "n_seeds", "seeds",
         "test_accuracy_mean", "test_accuracy_std",
@@ -329,12 +397,11 @@ def write_collection_outputs(summary: Dict[str, Any], out_dir: str | Path) -> Di
         "inference_ms_per_image_mean", "inference_ms_per_image_std",
         "total_parameters_mean", "max_gpu_memory_mb_mean",
     ]
-    with agg_csv.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=agg_cols)
-        w.writeheader()
-        for a in summary["aggregated"]:
-            row = {k: a.get(k) for k in agg_cols}
-            row["seeds"] = ",".join(str(s) for s in a.get("seeds", []))
-            w.writerow(row)
+    agg_rows = []
+    for a in summary["aggregated"]:
+        row = {k: a.get(k) for k in agg_cols}
+        row["seeds"] = ",".join(str(s) for s in a.get("seeds", []))
+        agg_rows.append(row)
+    atomic_write_csv(agg_csv, agg_cols, agg_rows)
 
     return {"json": json_path, "per_run_csv": per_run_csv, "aggregated_csv": agg_csv}

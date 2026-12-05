@@ -36,13 +36,19 @@ from livecell_classification.data import (
     make_eval_transform,
     resolve_normalization,
 )
-from livecell_classification.dataset.manifest import load_dataset_metadata, sha256_file
+from livecell_classification.dataset.manifest import load_dataset_metadata
 from livecell_classification.evaluation import evaluate, export_predictions_parquet
 from livecell_classification.models import PROBE_MODES, create_model
 from livecell_classification.recipes import get_recipe, list_recipes
+from livecell_classification.run_io import (
+    atomic_write_json,
+    build_classification_run_identity,
+    compute_config_fingerprint,
+    verify_run_for_eval,
+)
 from livecell_classification.system import get_git_provenance, log_system_spec
 from livecell_classification.timing import benchmark_e2e_eval, benchmark_gpu_forward
-from livecell_classification.training import run_train
+from livecell_classification.training import _resolve_ref_canvas_size, run_train
 from livecell_classification.utils import save_results_csv, set_seeds
 
 
@@ -116,25 +122,26 @@ def run_eval(
     norm_std: Optional[Sequence[float]] = None,
     global_pool: Optional[str] = None,
     patch_size_override: Optional[int] = None,
+    expected_run_id: Optional[str] = None,
+    expected_config_fingerprint: Optional[str] = None,
     save_predictions: bool = False,
 ) -> dict | None:
-    """Load checkpoint, evaluate on test split, time, and save results JSON."""
+    """Verify checkpoint & run identity, evaluate on test split, time, and save results JSON."""
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     amp_enabled = bool(use_amp and device.type == "cuda")
     pin_mem = device.type == "cuda"
 
-    meta_path = os.path.join(out_dir, "train_meta.json")
+    train_meta, preverified_ckpt_sha = verify_run_for_eval(
+        out_dir,
+        checkpoint_name=checkpoint_name,
+        expected_model=model_name,
+        expected_img_size=img_size,
+        expected_patch_size_override=patch_size_override,
+        expected_global_pool=global_pool,
+        expected_run_id=expected_run_id,
+        expected_config_fingerprint=expected_config_fingerprint,
+    )
     weights_path = os.path.join(out_dir, checkpoint_name)
-
-    if not os.path.exists(meta_path):
-        print(f"[Eval] ERROR: {meta_path} not found")
-        return None
-    if not os.path.exists(weights_path):
-        print(f"[Eval] ERROR: {weights_path} not found")
-        return None
-
-    with open(meta_path, encoding="utf-8") as f:
-        train_meta = json.load(f)
 
     eff_global_pool = global_pool if global_pool is not None else train_meta.get("global_pool")
     eff_patch_override = (
@@ -277,7 +284,7 @@ def run_eval(
         )
         test_ds_t.close()
 
-    ckpt_sha = sha256_file(weights_path)
+    ckpt_sha = preverified_ckpt_sha
     ckpt_stem = checkpoint_name.replace("best_model", "").replace(".pth", "").strip("_")
     preds_path_str: Optional[str] = None
     if save_predictions and test_sample_ids is not None and test_source_images is not None:
@@ -327,8 +334,7 @@ def run_eval(
     }
 
     fname = f"eval_results_{ckpt_stem}.json" if ckpt_stem else "eval_results.json"
-    with open(os.path.join(out_dir, fname), "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2, default=str)
+    atomic_write_json(os.path.join(out_dir, fname), result)
 
     return result
 
@@ -408,6 +414,10 @@ def build_parser() -> argparse.ArgumentParser:
     ap.add_argument("--cache-dir", default=None, help="Legacy sample_lists.pkl directory (fallback).")
     ap.add_argument("--output-dir", default=None)
     ap.add_argument("--checkpoint", default="best_model.pth", help="Checkpoint filename for eval phase.")
+    ap.add_argument("--run-dir", default=None, help="Optional explicit run directory override (single run only).")
+    ap.add_argument("--expected-config-fingerprint", default=None, help="Optional expected config_fingerprint for eval verification.")
+    ap.add_argument("--overwrite", action="store_true", help="Allow overwriting an existing/completed run directory.")
+    ap.add_argument("--resume", action="store_true", help="Resume an interrupted run after verifying matching config fingerprint.")
     ap.add_argument("--teacher-logits-test", default=None, help="Optional teacher test logits HDF5.")
     ap.add_argument("--save-predictions", action="store_true", help="Export per-sample test predictions Parquet.")
 
@@ -525,11 +535,19 @@ def main(argv: Optional[List[str]] = None) -> None:
     act_ckpt = bool(args.activation_checkpointing)
     amp_dtype = select_amp_dtype(bool(args.prefer_bf16)) if use_amp else torch.float32
 
+    if args.overwrite and args.resume:
+        ap.error("--overwrite and --resume cannot be used together")
+    n_grid = len(args.methods) * len(args.seeds) * len(args.data_fractions)
+    if args.run_dir and n_grid != 1:
+        ap.error("--run-dir can only be used with a single (method, seed, data_fraction) combination")
+
     rerun_root = os.path.join(args.output_dir, "reruns")
     os.makedirs(rerun_root, exist_ok=True)
 
+    system_spec: Optional[Dict[str, Any]] = None
+    experiment_config: Optional[Dict[str, Any]] = None
     if args.phase in ("train", "both"):
-        spec = log_system_spec(
+        system_spec = log_system_spec(
             amp_enabled=use_amp,
             amp_dtype=str(amp_dtype),
             torch_compile=bool(args.compile),
@@ -539,12 +557,17 @@ def main(argv: Optional[List[str]] = None) -> None:
             recipe_id=args.recipe,
             preprocessing_mode=args.preprocessing_mode,
         )
-        with open(os.path.join(rerun_root, "system_spec.json"), "w", encoding="utf-8") as f:
-            json.dump(spec, f, indent=2)
-        with open(os.path.join(rerun_root, "experiment_config.json"), "w", encoding="utf-8") as f:
-            json.dump({**vars(args), "amp_dtype": str(amp_dtype)}, f, indent=2)
+        experiment_config = {**vars(args), "amp_dtype": str(amp_dtype)}
+
+    resolved_ref = _resolve_ref_canvas_size(
+        args.data_root, args.preprocessing_mode, args.ref_canvas_size
+    )
+    resolved_mean, resolved_std = resolve_normalization(
+        args.norm_preset, args.norm_mean, args.norm_std
+    )
 
     all_results = []
+    run_fingerprints: List[str] = []
 
     for method in args.methods:
         for seed in args.seeds:
@@ -554,14 +577,60 @@ def main(argv: Optional[List[str]] = None) -> None:
                 if args.seed_per_fraction:
                     set_seeds(seed, deterministic=True)
 
-                tag = f"{method} | seed={seed} | data={int(frac * 100)}%"
+                run_id, config_fp, config_payload = build_classification_run_identity(
+                    model_name=args.model,
+                    method=method,
+                    run_seed=seed,
+                    subset_seed=args.subset_seed,
+                    data_fraction=frac,
+                    img_size=args.img_size,
+                    patch_size_override=args.patch_size_override,
+                    global_pool=args.global_pool,
+                    probe_mode=args.probe_mode,
+                    pretrained_weights=args.pretrained_weights,
+                    checkpoint_key=args.checkpoint_key,
+                    checkpoint_branch=args.checkpoint_branch,
+                    llrd_factor=args.llrd_factor,
+                    llrd_family=args.llrd_family,
+                    swin_depths=args.swin_depths,
+                    preprocessing_mode=args.preprocessing_mode,
+                    ref_canvas_size=resolved_ref,
+                    norm_preset=args.norm_preset,
+                    norm_mean=resolved_mean,
+                    norm_std=resolved_std,
+                    batch_size=args.batch_size,
+                    effective_batch_size=args.effective_batch_size,
+                    epochs=args.epochs,
+                    patience=args.patience,
+                    no_early_stopping=args.no_early_stopping,
+                    early_stop_metric=args.early_stop_metric,
+                    checkpoint_selection=args.checkpoint_selection,
+                    warmup_epochs=args.warmup_epochs,
+                    scheduler_name=args.scheduler,
+                    plateau_factor=args.plateau_factor,
+                    plateau_patience=args.plateau_patience,
+                    lr=args.lr,
+                    weight_decay=args.weight_decay,
+                    wd_exclusion_policy=args.wd_exclusion_policy,
+                    max_grad_norm=args.max_grad_norm,
+                    rot_deg=args.rot_deg,
+                    drop_path_rate=args.drop_path_rate,
+                    label_smoothing=args.label_smoothing,
+                    ema_decay=args.ema_decay,
+                    teacher_max=args.teacher_max,
+                    eval_match_teacher_max_interp=args.eval_match_teacher_max_interp,
+                    seed_per_fraction=args.seed_per_fraction,
+                    worker_init_seeding=args.worker_init_seeding,
+                    recipe_id=args.recipe,
+                )
+                run_fingerprints.append(config_fp)
+                run_dir = args.run_dir if args.run_dir else os.path.join(rerun_root, run_id)
+
+                tag = f"{method} | seed={seed} | data={int(frac * 100)}% | run_id={run_id}"
                 print(f"\n{'=' * 60}")
                 print(f"RUN: {tag} [phase={args.phase}]")
+                print(f"DIR: {run_dir}")
                 print(f"{'=' * 60}")
-
-                run_dir = os.path.join(
-                    rerun_root, method, f"seed_{seed}", f"data{int(frac * 100)}"
-                )
 
                 if args.phase in ("train", "both"):
                     run_train(
@@ -617,6 +686,13 @@ def main(argv: Optional[List[str]] = None) -> None:
                         worker_init_seeding=args.worker_init_seeding,
                         recipe_id=args.recipe,
                         eval_match_teacher_max_interp=args.eval_match_teacher_max_interp,
+                        overwrite=args.overwrite,
+                        resume=args.resume,
+                        run_id=run_id,
+                        config_fingerprint=config_fp,
+                        config_payload=config_payload,
+                        system_spec=system_spec,
+                        experiment_config=experiment_config,
                     )
 
                 if args.phase == "both":
@@ -627,11 +703,15 @@ def main(argv: Optional[List[str]] = None) -> None:
                         "--phase", "eval",
                         "--model", args.model,
                         "--output-dir", args.output_dir,
+                        "--run-dir", run_dir,
+                        "--expected-config-fingerprint", config_fp,
                         "--checkpoint", args.checkpoint,
                         "--methods", method,
                         "--seeds", str(seed),
                         "--data-fractions", str(frac),
+                        "--subset-seed", str(args.subset_seed),
                         "--img-size", str(args.img_size),
+                        "--patch-size-override", str(args.patch_size_override),
                         "--batch-size", str(args.batch_size),
                         "--num-workers", "0",
                         "--amp", str(args.amp),
@@ -644,6 +724,14 @@ def main(argv: Optional[List[str]] = None) -> None:
                         "--e2e-warmup-batches", str(args.e2e_warmup_batches),
                         "--e2e-max-timed-batches", str(args.e2e_max_timed_batches),
                     ]
+                    if args.global_pool:
+                        cmd.extend(["--global-pool", args.global_pool])
+                    if args.preprocessing_mode:
+                        cmd.extend(["--preprocessing-mode", args.preprocessing_mode])
+                    if args.ref_canvas_size is not None:
+                        cmd.extend(["--ref-canvas-size", str(args.ref_canvas_size)])
+                    if args.norm_preset:
+                        cmd.extend(["--norm-preset", args.norm_preset])
                     if args.data_root:
                         cmd.extend(["--data-root", args.data_root])
                     if args.cache_dir:
@@ -654,9 +742,16 @@ def main(argv: Optional[List[str]] = None) -> None:
                         cmd.append("--save-predictions")
                     ret = subprocess.run(cmd, check=False)
                     if ret.returncode != 0:
-                        print(f"[Both] WARNING: eval exited with code {ret.returncode}")
+                        raise RuntimeError(
+                            f"Evaluation subprocess failed with exit code {ret.returncode} for {run_dir}"
+                        )
 
                 if args.phase == "eval":
+                    expected_fp = (
+                        args.expected_config_fingerprint
+                        if args.expected_config_fingerprint is not None
+                        else (None if args.run_dir else config_fp)
+                    )
                     res = run_eval(
                         model_name=args.model,
                         out_dir=run_dir,
@@ -683,9 +778,11 @@ def main(argv: Optional[List[str]] = None) -> None:
                         norm_std=args.norm_std,
                         global_pool=args.global_pool if _flag_passed(raw_argv, "--global-pool") else None,
                         patch_size_override=args.patch_size_override if _flag_passed(raw_argv, "--patch-size-override") else None,
+                        expected_config_fingerprint=expected_fp,
                         save_predictions=bool(args.save_predictions),
                     )
                     if res:
+                        save_results_csv([res], os.path.join(run_dir, "result_summary.csv"), CELL_TYPES, args.batch_size)
                         all_results.append(res)
 
                 if args.phase == "both":
@@ -697,13 +794,15 @@ def main(argv: Optional[List[str]] = None) -> None:
                             res = json.load(f)
                         if res.get("gpu_only_timing"):
                             res["gpu_only_timing"] = {int(k): v for k, v in res["gpu_only_timing"].items()}
+                        save_results_csv([res], os.path.join(run_dir, "result_summary.csv"), CELL_TYPES, args.batch_size)
                         all_results.append(res)
                     else:
                         print(f"  => WARNING: {eval_json} not found")
 
-    if all_results:
+    if all_results and not args.run_dir:
         short = args.model.split(".")[0].replace("/", "_")
-        csv_path = os.path.join(rerun_root, f"{short}_results_reruns.csv")
+        batch_fp = compute_config_fingerprint({"run_fingerprints": run_fingerprints})
+        csv_path = os.path.join(rerun_root, f"{short}_results_{batch_fp[:10]}.csv")
         save_results_csv(all_results, csv_path, CELL_TYPES, args.batch_size)
         print(f"\nResults CSV: {csv_path}")
     elif args.phase == "train":

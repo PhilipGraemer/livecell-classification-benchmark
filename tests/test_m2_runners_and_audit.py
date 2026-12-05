@@ -287,11 +287,15 @@ class TestM2RecipesCheckpointsAndRunner:
             "--do-timing", "0",
         ])
 
-        run_dir = out_dir / "reruns" / "scratch" / "seed_42" / "data100"
+        eval_jsons = list((out_dir / "reruns").rglob("eval_results.json"))
+        assert len(eval_jsons) == 1
+        run_dir = eval_jsons[0].parent
         assert (run_dir / "best_model.pth").is_file()
         assert (run_dir / "train_meta.json").is_file()
         assert (run_dir / "eval_results.json").is_file()
-        assert (out_dir / "reruns" / "custom_cnn_results_reruns.csv").is_file()
+        assert (run_dir / "_RUN_COMPLETE.json").is_file()
+        assert not (run_dir / "_RUN_LOCK.json").exists()
+        assert list((out_dir / "reruns").glob("custom_cnn_results_*.csv"))
 
         train_meta = json.loads((run_dir / "train_meta.json").read_text())
         eval_res = json.loads((run_dir / "eval_results.json").read_text())
@@ -305,6 +309,7 @@ class TestM2RecipesCheckpointsAndRunner:
             train_main([
                 "--phase", "eval",
                 "--model", "custom_cnn",
+                "--run-dir", str(run_dir),
                 "--data-root", str(data_root),
                 "--output-dir", str(out_dir),
                 "--methods", "scratch",

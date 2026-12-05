@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import csv
-import os
 import random
 from pathlib import Path
 from typing import Dict, List
@@ -12,6 +10,7 @@ import numpy as np
 import torch
 
 from livecell_classification.config import CELL_TYPES
+from livecell_classification.run_io import atomic_write_csv
 
 
 def set_seeds(seed: int, deterministic: bool = True) -> None:
@@ -51,22 +50,22 @@ def save_results_csv(
         "gpu_batch_median_ms_bN", "gpu_batch_q25_ms_bN", "gpu_batch_q75_ms_bN",
     ] + [f"recall_{ct}" for ct in cell_types]
 
-    os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-    with open(str(path), "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fieldnames)
-        w.writeheader()
-        for r in results:
-            row = {k: r.get(k) for k in fieldnames}
-            for i, ct in enumerate(cell_types):
-                row[f"recall_{ct}"] = r.get("per_class_recall", [None] * len(cell_types))[i]
+    rows = []
+    for r in results:
+        row = {k: r.get(k) for k in fieldnames}
+        recalls = r.get("per_class_recall") or [None] * len(cell_types)
+        for i, ct in enumerate(cell_types):
+            row[f"recall_{ct}"] = recalls[i] if i < len(recalls) else None
 
-            gpu = r.get("gpu_only_timing") or {}
-            for prefix, bs in [("b1", 1), ("bN", batch_size)]:
-                if bs in gpu:
-                    g = gpu[bs]
-                    row[f"gpu_ms_img_{prefix}"] = g["gpu_only_ms_per_image"]
-                    row[f"gpu_img_s_{prefix}"] = g["gpu_only_img_per_s"]
-                    row[f"gpu_batch_median_ms_{prefix}"] = g["gpu_only_ms_per_batch_median"]
-                    row[f"gpu_batch_q25_ms_{prefix}"] = g["gpu_only_ms_per_batch_q25"]
-                    row[f"gpu_batch_q75_ms_{prefix}"] = g["gpu_only_ms_per_batch_q75"]
-            w.writerow(row)
+        gpu = r.get("gpu_only_timing") or {}
+        for prefix, bs in [("b1", 1), ("bN", batch_size)]:
+            if bs in gpu:
+                g = gpu[bs]
+                row[f"gpu_ms_img_{prefix}"] = g["gpu_only_ms_per_image"]
+                row[f"gpu_img_s_{prefix}"] = g["gpu_only_img_per_s"]
+                row[f"gpu_batch_median_ms_{prefix}"] = g["gpu_only_ms_per_batch_median"]
+                row[f"gpu_batch_q25_ms_{prefix}"] = g["gpu_only_ms_per_batch_q25"]
+                row[f"gpu_batch_q75_ms_{prefix}"] = g["gpu_only_ms_per_batch_q75"]
+        rows.append(row)
+
+    atomic_write_csv(path, fieldnames, rows)

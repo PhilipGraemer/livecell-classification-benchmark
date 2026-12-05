@@ -120,6 +120,7 @@ def test_evaluate_cli_parquet_export_and_clustered_bootstrap(tmp_path: Path):
     out_b = tmp_path / "model_b"
 
     # Train custom_cnn and resnet2 for 1 epoch (phase=train), then evaluate via standalone scripts/evaluate.py.
+    run_dirs = {}
     for model, out_root in (("custom_cnn", out_a), ("resnet2", out_b)):
         train_cli.main([
             "--phase", "train",
@@ -137,7 +138,10 @@ def test_evaluate_cli_parquet_export_and_clustered_bootstrap(tmp_path: Path):
             "--data-root", str(data_root),
             "--output-dir", str(out_root),
         ])
-        run_dir = out_root / "reruns" / "scratch" / "seed_42" / "data100"
+        meta_files = list((out_root / "reruns").rglob("train_meta.json"))
+        assert len(meta_files) == 1
+        run_dir = meta_files[0].parent
+        run_dirs[model] = run_dir
         assert eval_cli.main([
             "--run-dir", str(run_dir),
             "--data-root", str(data_root),
@@ -152,8 +156,8 @@ def test_evaluate_cli_parquet_export_and_clustered_bootstrap(tmp_path: Path):
         assert len(eval_res["confusion_matrix"]) == NUM_CLASSES
         assert (run_dir / "test_predictions.parquet").is_file()
 
-    preds_a_path = out_a / "reruns" / "scratch" / "seed_42" / "data100" / "test_predictions.parquet"
-    preds_b_path = out_b / "reruns" / "scratch" / "seed_42" / "data100" / "test_predictions.parquet"
+    preds_a_path = run_dirs["custom_cnn"] / "test_predictions.parquet"
+    preds_b_path = run_dirs["resnet2"] / "test_predictions.parquet"
     comp_json = tmp_path / "bootstrap_report.json"
 
     assert compare_cli.main([

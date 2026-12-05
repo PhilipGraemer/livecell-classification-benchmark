@@ -3,7 +3,7 @@
 Controlled single-cell classification benchmark comparing CNN, Vision Transformer, and domain-specific self-supervised architectures (including PhaseDINO) on [LIVECell](https://sartorius-research.github.io/LIVECell/).
 
 > [!IMPORTANT]
-> **Repository status:** Version 0.2 introduces a revised dataset construction and provenance pipeline with explicit source-image-disjoint partitioning (assigning all 30 shared train/validation source images / 1,710 annotations exclusively to validation) and deterministic native-resolution HDF5/Parquet manifests. Benchmark results under the verified v0.2 protocol are pending re-evaluation and are intentionally omitted here.
+> **Repository status:** Version 0.2 introduces a revised dataset construction and provenance pipeline with explicit source-image-disjoint partitioning (assigning all 30 shared train/validation source images / 1,710 annotations exclusively to validation) and deterministic native-resolution HDF5/Parquet manifests. Patch `v0.2.1` enforces configuration-isolated run directories (`reruns/<run_id>/`), exclusive run locking (`_RUN_LOCK.json`), atomic checkpoint/metadata I/O, fingerprint-verified `--resume`, and strict pre-evaluation checkpoint verification. Benchmark results under the verified v0.2 protocol are pending re-evaluation and are intentionally omitted here.
 
 ## Canonical Dataset Specification
 
@@ -31,7 +31,7 @@ Eight cell lines in fixed canonical order:
    ```bash
    git clone https://github.com/PhilipGraemer/livecell-classification-benchmark.git
    cd livecell-classification-benchmark
-   git checkout v0.2.0
+   git checkout v0.2.1
    pip install -e ".[dev]"
    ```
    See [environments/requirements-core.txt](environments/requirements-core.txt) for exact tested package versions (`Python 3.12.16`, `timm==1.0.31`, `numpy==2.5.5`, `scikit-learn==1.9.1`, `h5py==3.16.0`, `pyarrow==26.0.1`).
@@ -106,11 +106,11 @@ python scripts/train.py \
     --save-predictions
 ```
 
-Or run standalone evaluation on an existing run directory:
+Or run standalone evaluation on an existing isolated run directory (`outputs/.../reruns/<run_id>`):
 
 ```bash
 python scripts/evaluate.py \
-    --run-dir outputs/classification/swin_b/pretrained/seed_42/data100 \
+    --run-dir outputs/classification/swin_b/reruns/<run_id> \
     --data-root /path/to/verified_livecell \
     --save-predictions
 ```
@@ -156,8 +156,8 @@ python scripts/collect_results.py \
     --out-dir outputs/collected
 
 python scripts/compare_models.py \
-    --preds-a outputs/phasedino_eval/dinov3_baseline_full/pretrained/seed_42/data100/test_predictions.parquet \
-    --preds-b outputs/phasedino_eval/phasedino_full/pretrained/seed_42/data100/test_predictions.parquet \
+    --preds-a outputs/phasedino_eval/dinov3_baseline_full/reruns/<baseline_run_id>/test_predictions.parquet \
+    --preds-b outputs/phasedino_eval/phasedino_full/reruns/<phasedino_run_id>/test_predictions.parquet \
     --name-a dinov3_vitl16 --name-b phasedino_vitl16 \
     --out-json outputs/comparisons/phasedino_vs_dinov3.json
 ```

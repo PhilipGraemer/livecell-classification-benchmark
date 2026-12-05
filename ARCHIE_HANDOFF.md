@@ -1,6 +1,6 @@
 # ARCHIE Handover Guide (`livecell-classification-benchmark`)
 
-Execution handbook for the ARCHIE experimental execution agent running dataset construction, parity checks, benchmark remediation, and PhaseDINO evaluations (`v0.2.0` on `main`).
+Execution handbook for the ARCHIE experimental execution agent running dataset construction, parity checks, benchmark remediation, and PhaseDINO evaluations (`v0.2.1` on `main`).
 
 ---
 
@@ -10,11 +10,11 @@ Execution handbook for the ARCHIE experimental execution agent running dataset c
    ```bash
    pip install torch==2.14.1 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cu121
    ```
-2. Install `livecell-classification-benchmark` (`v0.2.0` on `main`):
+2. Install `livecell-classification-benchmark` (`v0.2.1` on `main`):
    ```bash
    git clone https://github.com/PhilipGraemer/livecell-classification-benchmark.git
    cd livecell-classification-benchmark
-   git checkout v0.2.0
+   git checkout v0.2.1
    pip install -e ".[dev]" --no-deps  # or install remaining deps from environments/requirements-core.txt
    pip install timm==1.0.31 numpy==2.5.5 scikit-learn==1.9.1 Pillow==13.0.0 "pycocotools>=2.0.7" h5py==3.16.0 pyarrow==26.0.1 matplotlib tqdm pytest ruff
    # Optional: pip install seaborn>=0.12  (or pip install -e ".[plotting]")
@@ -112,11 +112,18 @@ python scripts/train.py --list-recipes
    - **Step C**: Pass trained teacher checkpoints (`eva02` / `enb5`) cleanly to the `livecell-distillation` pipeline (`04_cache_teacher_logits.slurm` -> `05_distill_student.slurm`).
    - **Step D (Optional Research / Future)**: Evaluate PhaseDINO & baseline DINOv3 ViT-L/16 with identical recipes (`dinov3_vitl16_baseline_template`, `phasedino_dinov3_vitl16_template`).
 
-## 8. Required Outputs and Results Aggregation
+## 8. Required Outputs, Run Isolation (`v0.2.1`), and Results Aggregation
 
-Every run directory must contain:
+Each training run writes into a unique configuration-derived directory `<output_dir>/reruns/<run_id>/` keyed by architecture, image size, `patch_size_override`, initialization/method, `probe_mode`, `llrd_factor`, preprocessing mode, seed, data fraction, and canonical SHA-256 `config_fingerprint` hash (`run_config.json`).
+
+- **Concurrency & overwrite protection**: An exclusive OS lock (`_RUN_LOCK.json`) prevents concurrent writers from colliding. Completed or existing run directories refuse accidental overwrites unless `--overwrite` or `--resume` is explicitly passed.
+- **Verified resume (`--resume`)**: Validates stored `config_fingerprint` before restoring `resume_state.pth`.
+- **Pre-evaluation verification**: Both `scripts/evaluate.py` and `scripts/train.py --phase eval` verify `run_id`, `config_fingerprint`, model architecture, `patch_size_override`, `img_size`, `global_pool`, and on-disk checkpoint SHA-256 before loading weights.
+
+Every completed run directory must contain:
+- `run_config.json` & `_RUN_COMPLETE.json`
 - `best_model.pth` (and `best_model_acc.pth` when `checkpoint_selection="dual"`)
-- `train_meta.json` (recording `dataset_fingerprint`, `split_fingerprints`, `subset_fingerprint`, `checkpoint_sha256`, `git_commit`)
+- `train_meta.json` (recording `run_id`, `config_fingerprint`, `dataset_fingerprint`, `split_fingerprints`, `subset_fingerprint`, `checkpoint_sha256`, `checkpoint_sha256_map`, `git_commit`)
 - `eval_results.json` (recording `test_accuracy`, `macro_f1`, `balanced_accuracy`, `ece`, `per_class_recall`, `confusion_matrix`, timing, memory)
 - `test_predictions.parquet` (`--save-predictions`, containing `sample_id`, `source_image`, `label`, `prediction`, `prob_0`..`prob_7`)
 
