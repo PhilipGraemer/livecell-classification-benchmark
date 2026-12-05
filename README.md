@@ -3,8 +3,7 @@
 Controlled single-cell classification benchmark comparing CNN, Vision Transformer, and domain-specific self-supervised architectures (including PhaseDINO) on [LIVECell](https://sartorius-research.github.io/LIVECell/).
 
 > [!IMPORTANT]
-> **Repository status:** Version 0.2 introduces a revised dataset construction and provenance pipeline with explicit source-image-disjoint partitioning (assigning all 30 shared train/validation source images / 1,710 annotations exclusively to validation) and deterministic native-resolution HDF5/Parquet manifests. Patch `v0.2.1` enforces configuration-isolated run directories (`reruns/<run_id>/`), exclusive run locking (`_RUN_LOCK.json`), atomic checkpoint/metadata I/O, fingerprint-verified `--resume`, and strict pre-evaluation checkpoint verification. Benchmark results under the verified v0.2 protocol are pending re-evaluation and are intentionally omitted here.
-
+> **Repository status:** Version 0.2 introduces a revised dataset construction and provenance pipeline with explicit source-image-disjoint partitioning (assigning all 30 shared train/validation source images / 1,710 annotations exclusively to validation) and deterministic native-resolution HDF5/Parquet manifests. Patch `v0.2.1` enforces configuration-isolated run directories (`reruns/<run_id>/`), exclusive run locking (`_RUN_LOCK.json`), atomic checkpoint/metadata I/O, fingerprint-verified `--resume`, and strict pre-evaluation checkpoint verification. 
 ## Canonical Dataset Specification
 
 Eight cell lines in fixed canonical order:
